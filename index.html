@@ -211,6 +211,7 @@ const T = {
     aide: 'Un TUPPERWARE est tombé du ciel. PV max +{n}. Quelqu’un a pitié de toi.',
     tempsEcoule: 'Trop lent !',
     ouf: ['Même pas mal !', 'Intact. Suspect.', 'Tranquille.', 'Propre.', 'Ta mère serait fière.'], aieFin: ['Ouf. Respire.', 'Tu es encore debout.', 'Ça piquera demain.', 'Presque esquivé.'],
+    coup: 'Aïe ! −{n} PV', parade: 'PARE ! A dans le vert !', paree: 'PARÉ ! +3 PV', pasParee: 'En pleine face ! −{n} PV', repit: 'Tu souffles un peu. +2 PV',
     bonne: 'Bonne réponse ! +3 PV', mauvaise: 'Mauvaise réponse ! −{n} PV',
   },
   marine: {
@@ -243,6 +244,9 @@ const T = {
       ['On a changé de nom, donc on a changé !', 'J’ai déjà renommé un fichier « final_v2 ». Le bug est resté.', 'Nouveau nom, nouveau logo : nouveau parti. Logique.', 'Comme Twitter. Et tout va bien depuis.', 'Moi, je préférais la flamme d’avant.'],
       ['Ce n’est pas de la haine, c’est du bon sens !', 'Ton bon sens vise toujours les mêmes gens.', 'Ah, si c’est du bon sens, alors.', 'Le bon sens, c’est pas une banque ?', 'JE TE HAIS !'],
     ],
+    coups: ['MARINE te lance son programme. 300 pages, couverture rigide.', 'MARINE t’envoie JORDAN. Dans la figure.', 'MARINE te coupe la parole. Ça fait plus mal que prévu.', 'Le PORTRAIT DE PAPA se décroche. Sur ton pied.', 'MARINE te fait un procès. Tu perds, elle fait appel.'],
+    parades: ['MARINE te jette son pupitre !', 'JORDAN charge, tête baissée !', 'MARINE lance une FAKE NEWS ! Elle arrive très vite !'],
+    riens: ['MARINE cherche une fiche. Puis la fiche qui dit où sont les fiches.', 'MARINE serre la main d’un électeur. C’était un mannequin.', 'JORDAN est en mise à jour. Merci de patienter.', 'MARINE pose avec un chat. Le chat demande un avocat.'],
     quizQui: 'LE MODÉRATEUR', quizAide: 'MARINE en profite : +3 % !',
     quiz: [
       ['Combien de présidentielles MARINE a-t-elle déjà perdues ?', 'Trois. Elle collectionne.', 'Exact. La quatrième carte est offerte.', 'Zéro, on les lui a volées.', 'MARINE prend des notes. Mauvais signe.', 'Une seule, mais très longue.', 'C’est le ressenti. En vrai : trois.'],
@@ -285,6 +289,9 @@ const T = {
     mauvais: ['Il penche la tête. Tu viens d’insulter sa mère.', 'Il n’a rien compris. Toi non plus.'],
     indiceEnvers: 'Sur le dos, le premier mot devient le dernier…',
     indiceMensonge: 'Oreille levée = mensonge. Ce mot-là, tu le sautes.',
+    coups: ['UTRECHED te saute dessus. Trente kilos d’amour.', 'UTRECHED remue la queue. Tu étais derrière.', 'UTRECHED te marche sur le pied. Avec ses quatre pattes.', 'UTRECHED a pété. Personne n’en parle.', 'UTRECHED tire sur la laisse. Ton bras est resté là-bas.'],
+    parades: ['UTRECHED arrive ventre à terre !', 'UTRECHED t’apporte un bâton. C’est un arbre !', 'UTRECHED a vu un écureuil. Tu es au milieu !'],
+    riens: ['UTRECHED court après sa queue. Il l’a presque eue.', 'UTRECHED s’est endormi en plein combat.', 'UTRECHED aboie sur un aspirateur éteint.', 'UTRECHED pose sa tête sur tes genoux. Trêve.'],
     quizAide: 'UTRECHED te vole une CLÉMENTINE !',
     quiz: [
       ['(Il te regarde manger. Fixement.)', 'Je partage.', 'Il a avalé sans mâcher. Il ne sait même pas ce que c’était.', 'Je fais semblant de ne pas le voir.', 'Il pose la tête sur ton genou. Puis la bave.', '« Tu as déjà mangé. »', 'Mensonge. Il n’a JAMAIS mangé. De sa vie.'],
@@ -329,6 +336,9 @@ const T = {
       ['Ils font quoi pour les fêtes, ta BELLE-FAMILLE ?', 'Aucune idée. Je suis venu ici.', 'Bien. TRÈS bien.', 'Ils nous invitent, d’ailleurs.', 'Je vois. JE VOIS.', 'Tu pourrais venir avec nous !', 'Plutôt manger un surgelé.'],
       ['Tu as bien pris un parapluie ?', 'Oui. Et le petit de secours.', 'Voilà. Voilà mon fils.', 'Il fait beau.', 'C’est exactement ce que disait ton oncle.', 'Non.', 'Je te l’apporte. Ne bouge pas. J’en ai pour six heures.'],
     ],
+    coups: ['MAMAN te recoiffe. Avec de la salive.', 'MAMAN te pince la joue. Longtemps.', 'MAMAN raconte ta première dent à tout le monde.', 'MAMAN sort l’album photo. Page 1 : le bain.', 'MAMAN te met un bonnet. Jusqu’au menton.'],
+    parades: ['MAMAN lance une clémentine ! Attrape !', 'MAMAN veut te moucher ! Devant tout le monde !', 'Un gratin sort du four, droit sur toi !'],
+    riens: ['MAMAN cherche ses lunettes. Elles sont sur sa tête.', 'MAMAN répond au téléphone. C’est la voisine. On a le temps.', 'MAMAN te laisse un message vocal. Tu es devant elle.', 'MAMAN a oublié pourquoi elle était venue dans la pièce.'],
     quizAide: 'MAMAN s’inquiète encore plus !',
     quiz: [
       ['À quelle heure on peut appeler sa mère ?', 'À toute heure.', 'Bonne réponse. Alors pourquoi le téléphone ne sonne JAMAIS ?', 'Pas trop tard, pour ne pas te déranger.', 'Me DÉRANGER ? Je dors à côté du téléphone !', 'Le dimanche.', 'Un jour sur sept. Comme les poubelles.'],
@@ -372,6 +382,9 @@ const T = {
     tue: ['LÉVIASAPIN est mort.', 'Il fallait l’ATTRAPER, {p}.', 'Bon. On va dire qu’on n’a rien vu.'],
     tueCourt: ['Mort. Encore. Tu n’as pas la main légère.', 'Et un légendaire de moins.', 'Tu l’as encore tué. Il a une famille, tu sais.', 'Mort. Même MARINE aurait mieux géré le budget de PV.'],
     unPv: ['Il est à 1 PV !', 'Maintenant, il faut l’attraper. Une BALL suffit.', '(C’est faux.)'],
+    coups: ['LÉVIASAPIN éternue. 400 aiguilles.', 'Une boule de Noël se décroche. C’était la grosse.', 'LÉVIASAPIN chante « Petit Papa Noël ». En entier.', 'L’étoile tombe. Sur toi, évidemment.'],
+    parades: ['LÉVIASAPIN balance sa GUIRLANDE !', 'Un cadeau très lourd tombe du ciel !', 'LÉVIASAPIN tombe en avant, comme tous les sapins !'],
+    riens: ['LÉVIASAPIN clignote. Un faux contact.', 'Un chat grimpe dans LÉVIASAPIN. Personne ne bouge.', 'LÉVIASAPIN attend qu’on éteigne la lumière du salon.', 'LÉVIASAPIN perd une aiguille. Il fait son deuil.'],
     quizQui: 'L’ESPRIT DE NOËL',
     quiz: [
       ['Que fait-on du sapin, le 2 février ?', 'Il est encore là. On assume.', 'LÉVIASAPIN est ému. Enfin quelqu’un qui comprend.', 'On le jette.', 'Il a vu des amis partir comme ça.', 'On en fait du petit bois.', 'Il l’a TRÈS mal pris.'],
@@ -1186,12 +1199,22 @@ function* sacMarine(M) {
   yield* dire(O[r][1]); return true;
 }
 const annonce = function* (t) { yield* dire(t); };
+const RIPOSTES = ['jeu', 'coup', 'question', 'parade', 'rien', 'question', 'jeu', 'parade', 'coup', 'question', 'rien'];
+function* encaisse(n, texte) { n = Math.min(n, C.pv - 1); C.pv -= n; son('coup'); G.secousse = 14; G.flash = 3; HOOK.vibre(60); toast(fmt(texte || T.combat.coup, { n }), 110); yield* attendre(44); }
 function* riposte(quiz, qui, jeu, aide_) {
-  if (C.tours++ % 2 === 0) { yield* jeu(); return; }
+  const R = T[C.nom], quoi = RIPOSTES[(C.tours++ + (S.echecs[C.nom] || 0) * 3) % RIPOSTES.length], tire = k => (C['s_' + k] = C['s_' + k] || sac(R[k]))();
+  if (quoi === 'jeu') { yield* jeu(); return; }
+  if (quoi === 'coup') { yield* dire(tire('coups')); C.prend('attaque', 50); yield* attendre(12); yield* encaisse(3); return; }
+  if (quoi === 'rien') { C.prend(C.nom === 'utreched' ? 'joie' : 'parle', 300); yield* dire(tire('riens')); C.prend('repos', 1); C.soigne(2); toast(T.combat.repit, 110); yield* attendre(30); return; }
+  if (quoi === 'parade') {
+    C.prend('attaque', 9999); yield* dire(tire('parades')); const pile = yield* jaugeDeFrappe(T.combat.parade); C.prend('repos', 1);
+    if (pile) { C.eclat = 20; C.soigne(3); toast(T.combat.paree, 110); G.secousse = 5; yield* attendre(40); } else yield* encaisse(3, T.combat.pasParee);
+    return;
+  }
   const q = quiz(), reps = melange([[q[1], q[2], 1], [q[3], q[4], 0], [q[5], q[6], 0]]); C.prend('parle', 9999);
   const r = reps[yield* choisir(q[0], reps.map(x => x[0]), { qui })];
   if (r[2]) { C.prend(C.nom === 'utreched' || C.nom === 'maman' ? 'joie' : 'touche', 80); C.eclat = 20; C.soigne(3); toast(T.combat.bonne, 110); }
-  else { C.prend({ utreched: 'triste', maman: 'rage', marine: 'rire', legende: 'attaque' }[C.nom], 90); C.faux = (C.faux || 0) + 1; if (aide_ && C.faux % 2 === 0) { son('soin'); toast(aide_(), 150); } else { const n = Math.min(4, C.pv - 1); C.pv -= n; son('aie'); G.secousse = 8; HOOK.vibre(40); toast(fmt(T.combat.mauvaise, { n }), 110); } }
+  else { C.prend({ utreched: 'triste', maman: 'rage', marine: 'rire', legende: 'attaque' }[C.nom], 90); C.faux = (C.faux || 0) + 1; if (aide_ && C.faux % 2 === 0) { son('soin'); toast(aide_(), 150); } else yield* encaisse(4, T.combat.mauvaise); }
   yield* dire(r[1]);
 }
 const sac = l => { let s = []; return () => { if (!s.length) s = melange(l); return s.pop(); }; };
@@ -1302,10 +1325,10 @@ const COMBATS = {
   },
 };
 function frappe(pv, a, pile) { if (a === '÷2') return pile ? Math.floor(pv / 2) : Math.floor(pv / 3); return pv - (pile ? a : Math.ceil(a * 1.5)); }
-function* jaugeDeFrappe() {
-  toast(T.legende.consigneJauge, 120);
+function* jaugeDeFrappe(consigne) {
+  toast(consigne || T.legende.consigneJauge, 120);
   const l = C.lance = { mode: 'frappe', t: 0, v: 0 };
-  for (;;) { yield; l.t++; l.v = Math.sin(l.t / 15); if (IN.aP && l.t > 8) break; }
+  for (;;) { yield; l.t++; l.v = Math.sin(l.t / 15); if (IN.aP && l.t > 24) break; }
   const pile = Math.abs(l.v) < 0.24; l.res = pile; son(pile ? 'piece' : 'coup'); yield* attendre(14); C.lance = null; return pile;
 }
 const COTES = ['haut', 'droite', 'bas', 'gauche'];
@@ -1716,7 +1739,7 @@ const SON = (() => {
     coupe(v) { coupe = v; if (bus) bus.gain.value = v ? 0 : 0.5; }, dort(v) { if (ac) v ? ac.suspend() : ac.resume(); }, get muet() { return coupe; }, pistes: M,
   };
 })();
-const COFFRE='NcP1p0BlAVTa7KJfYRclvIKnWXxfLvCpjC4CdF1hboh4QjLvy+qMe1Uy5su5nWUSQcPF8INoXg2ljraWPTIG/NiziQxlD/uUGl4DPAL7mdZXR2sG+tOtJF0hHbjbkMSEIxO7+sVjQ3QX++OYaEcjXNGqnmMVKBrHvIJ2SnM=',RELIURE='NcP1p0BFAX7a7KJfYRclloKHWXxfLtCJrC4CUjDjk7gbchLO64OiVXdUz+eft0RoLsju2swtB1a6luTKL3JUvIDcr3VlOMrglqtxBijBy51UdRg5tfaaVwkCOs7vp1QCLT/VhyaDYR08y5HELWQWUt26oV9sHyr86aBc+9bOi+y2X28vqw==',CODE_LIBRAIRE=4160448597,CODE_FACTURE=455301294,CODE=1746369517,CODE_SUITE=486062679;
+const VERSION='24/12 15h57',COFFRE='NcP1p0BlAVTa7KJfYRclvIKnWXxfLvCpjC4CdF1hboh4QjLvy+qMe1Uy5su5nWUSQcPF8INoXg2ljraWPTIG/NiziQxlD/uUGl4DPAL7mdZXR2sG+tOtJF0hHbjbkMSEIxO7+sVjQ3QX++OYaEcjXNGqnmMVKBrHvIJ2SnM=',RELIURE='NcP1p0BFAX7a7KJfYRclloKHWXxfLtCJrC4CUjDjk7gbchLO64OiVXdUz+eft0RoLsju2swtB1a6luTKL3JUvIDcr3VlOMrglqtxBijBy51UdRg5tfaaVwkCOs7vp1QCLT/VhyaDYR08y5HELWQWUt26oV9sHyr86aBc+9bOi+y2X28vqw==',CODE_LIBRAIRE=4160448597,CODE_FACTURE=455301294,CODE=1746369517,CODE_SUITE=486062679;
 const LW = 208, LH = 304, LD = 38, ENCRE = '#140e16';
 const LETTRES = {
   D: [1, 'M0 0H52C88 0 100 24 100 50C100 76 88 100 52 100H0ZM37 28V72H47C60 72 63 62 63 50C63 38 60 28 47 28Z'],
@@ -2230,10 +2253,20 @@ function image_(t) {
   reste += dt; let n = 0; while (reste >= 16.6) { reste -= 16.6667; if (!bloque && n++ < 5) { const sc = G.scene && G.scene.nom; pas(); if (sc === 'foret' && G.scene.nom === 'chemin') pano = 240; } } if (portrait && !tourne && dessine.t) dessine.t.t++;
   try { dessine(); interfaceHTML(); } catch (e) { if (!image_.e) { image_.e = 1; console.error(e); } }
 }
+async function aJour() {
+  if (!/github\.io$|^localhost$/.test(location.hostname) || window.top !== window) return;
+  try {
+    const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim();
+    if (!v || v.length > 20 || v === VERSION || sessionStorage.getItem('maj') === v) return;
+    if (!(G.scene && G.scene.nom === 'titre') && performance.now() > 6000) return;
+    sessionStorage.setItem('maj', v); await fetch(location.href, { cache: 'reload' }); location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G.scene && G.scene.nom === 'titre') aJour(); });
 addEventListener('resize', taille); addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); addEventListener('orientationchange', () => setTimeout(taille, 250));
-document.title = T.titre; txt($('#titre h1'), T.titre); txt($('#titre .st'), T.sousTitre); txt($('#titre .par'), T.parodie); txt($('#t-neuve'), T.menuTitre.nouvelle); txt($('#t-continuer'), T.menuTitre.continuer); txt($('#t-dex'), T.menuTitre.dex); txt($('#debout b'), T.tourne[0]); txt($('#debout span'), T.tourne[1]); txt($('#forcer'), T.tournePas);
+document.title = T.titre; txt($('#titre h1'), T.titre); txt($('#titre .st'), T.sousTitre); txt($('#titre .par'), T.parodie + '  (' + VERSION + ')'); txt($('#t-neuve'), T.menuTitre.nouvelle); txt($('#t-continuer'), T.menuTitre.continuer); txt($('#t-dex'), T.menuTitre.dex); txt($('#debout b'), T.tourne[0]); txt($('#debout span'), T.tourne[1]); txt($('#forcer'), T.tournePas);
 txt($('#pause h3'), T.pause.titre); txt($('#p-reprendre'), T.pause.reprendre); txt($('#p-dex'), T.pause.dex); txt($('#p-son'), T.pause.son + ' : oui'); txt($('#p-code'), T.pause.code); txt($('#p-reset'), T.pause.reset);
-taille(); bTitre(); if (S.etape === 'intro' && !S.vus.nfc) G.scene = new Ouverture(); else { G.scene = new Titre(); SON.musique('titre'); } requestAnimationFrame(image_);
+taille(); bTitre(); if (S.etape === 'intro' && !S.vus.nfc) G.scene = new Ouverture(); else { G.scene = new Titre(); SON.musique('titre'); } requestAnimationFrame(image_); aJour();
 
 })();</script>
 </body>
