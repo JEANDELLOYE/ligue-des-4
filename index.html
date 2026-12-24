@@ -35,6 +35,7 @@ button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
 #menu{display:grid;gap:calc(var(--s)*2)}#menu.cols2{grid-template-columns:1fr 1fr}#menu.cols3{grid-template-columns:1fr 1fr 1fr}#menu.long.cols1{grid-template-columns:1fr 1fr}
 #menu button{background:#fbfbf6;border:calc(var(--s)*1.2) solid #34405c;border-radius:calc(var(--s)*3);padding:calc(var(--s)*2.5) calc(var(--s)*6);min-height:44px;text-align:left;line-height:1.1}
 #menu button.la{background:#e2ecff;border-color:#2c56b8;box-shadow:inset calc(var(--s)*2.4) 0 0 #d4432c}#menu button:active{background:#ffe9a8}
+#menu{transition:opacity .15s}#menu.attend{opacity:.35;pointer-events:none}
 #chrono{height:calc(var(--s)*3.4);background:#34405c;border-radius:99px;padding:calc(var(--s)*.7);overflow:hidden}#chrono i{display:block;height:100%;background:#48b860;border-radius:99px}#chrono.vite i{background:#e04040}
 /* manettes transparentes */
 #joy,.bt{position:absolute;opacity:.42}
@@ -209,6 +210,8 @@ const T = {
     mi: 'MI-COMBAT ! Si tu meurs, tu reprendras ici.',
     aide: 'Un TUPPERWARE est tombé du ciel. PV max +{n}. Quelqu’un a pitié de toi.',
     tempsEcoule: 'Trop lent !',
+    ouf: ['Même pas mal !', 'Intact. Suspect.', 'Tranquille.', 'Propre.', 'Ta mère serait fière.'], aieFin: ['Ouf. Respire.', 'Tu es encore debout.', 'Ça piquera demain.', 'Presque esquivé.'],
+    bonne: 'Bonne réponse ! +3 PV', mauvaise: 'Mauvaise réponse ! −{n} PV',
   },
   marine: {
     nom: 'MARINE', jauge: 'Intentions de vote',
@@ -239,6 +242,17 @@ const T = {
       ['Les propos de mon père ? Un détail.', 'Condamné pour avoir nié l’Histoire. Ce n’est jamais un détail.', 'C’est vrai qu’il a toujours été relaxé.', 'C’était une autre époque. Tout le monde fumait.', 'On a tous un papa gênant à Noël.'],
       ['On a changé de nom, donc on a changé !', 'J’ai déjà renommé un fichier « final_v2 ». Le bug est resté.', 'Nouveau nom, nouveau logo : nouveau parti. Logique.', 'Comme Twitter. Et tout va bien depuis.', 'Moi, je préférais la flamme d’avant.'],
       ['Ce n’est pas de la haine, c’est du bon sens !', 'Ton bon sens vise toujours les mêmes gens.', 'Ah, si c’est du bon sens, alors.', 'Le bon sens, c’est pas une banque ?', 'JE TE HAIS !'],
+    ],
+    quizQui: 'LE MODÉRATEUR', quizAide: 'MARINE en profite : +3 % !',
+    quiz: [
+      ['Combien de présidentielles MARINE a-t-elle déjà perdues ?', 'Trois. Elle collectionne.', 'Exact. La quatrième carte est offerte.', 'Zéro, on les lui a volées.', 'MARINE prend des notes. Mauvais signe.', 'Une seule, mais très longue.', 'C’est le ressenti. En vrai : trois.'],
+      ['« Liberté, Égalité, Fraternité », ça s’applique à qui ?', 'À tout le monde. C’est un peu le principe.', 'Le public applaudit. MARINE cherche l’astérisque.', 'Voir conditions en magasin.', 'MARINE : « Enfin quelqu’un de raisonnable. »', 'C’est pas un cabinet de notaires ?', 'Ils sont très bien, d’ailleurs. Mais non.'],
+      ['JORDAN répète tout ce que tu dis. Que fais-tu ?', 'Je me tais. Il s’arrête aussi.', 'Silence total. Premier débat gagné sans parler.', 'Je parle plus fort.', 'Lui aussi. Ça a duré vingt minutes.', 'Je lui demande son avis.', 'JORDAN : « Je lui demande son avis. »'],
+      ['Un assistant parlementaire européen, ça travaille où ?', 'Au Parlement européen. C’est dans le nom.', 'Murmures. MARINE découvre le concept.', 'Au siège du parti, c’est plus pratique.', 'C’est exactement ce que le juge n’a pas aimé.', 'Personne ne l’a jamais vu.', 'C’est vrai. Mais ce n’était pas la question.'],
+      ['D’où vient le croissant ?', 'De Vienne, en Autriche.', 'Un immigré au petit déjeuner. MARINE repose le sien.', 'De France, depuis toujours.', 'Raté. Il est très bien intégré, c’est tout.', 'De la boulangerie.', 'Techniquement vrai. Le jury est sans pitié.'],
+      ['Les chiffres arabes, on les garde ?', 'Oui. Sinon elle a fait XLI % en 2022.', 'MARINE préfère garder les chiffres. Juste les chiffres.', 'On les renvoie chez eux.', 'Plus personne ne sait compter. Le budget est parfait.', 'Seulement le 7.', 'Pourquoi le 7 ? On ne saura jamais.'],
+      ['MARINE te tend un tract. Tu en fais quoi ?', 'Je cale la table.', 'Il n’a jamais autant servi le pays.', 'Je le lis.', 'Tu as perdu deux minutes et un peu de foi.', 'Je le mange.', 'Trop salé. Et ça reste sur l’estomac.'],
+      ['Combien de Français ont un ancêtre venu d’ailleurs ?', 'Tous, si on remonte assez loin.', 'MARINE ouvre son arbre généalogique. Puis le referme.', 'Aucun, j’ai demandé à mon oncle.', 'Ton oncle s’appelle Kowalski.', 'Un sur douze. Je l’ai lu sur Facebook.', 'La source a aussi prouvé que la Terre est un plat à gratin.'],
     ],
     objets: {
       noms: { clem: 'CLÉMENTINE ×{n}', facture: 'FACTURE', calculette: 'CALCULETTE', manuel: 'MANUEL', miroir: 'MIROIR', couscous: 'COUSCOUS', retour: 'RETOUR' },
@@ -271,6 +285,17 @@ const T = {
     mauvais: ['Il penche la tête. Tu viens d’insulter sa mère.', 'Il n’a rien compris. Toi non plus.'],
     indiceEnvers: 'Sur le dos, le premier mot devient le dernier…',
     indiceMensonge: 'Oreille levée = mensonge. Ce mot-là, tu le sautes.',
+    quizAide: 'UTRECHED te vole une CLÉMENTINE !',
+    quiz: [
+      ['(Il te regarde manger. Fixement.)', 'Je partage.', 'Il a avalé sans mâcher. Il ne sait même pas ce que c’était.', 'Je fais semblant de ne pas le voir.', 'Il pose la tête sur ton genou. Puis la bave.', '« Tu as déjà mangé. »', 'Mensonge. Il n’a JAMAIS mangé. De sa vie.'],
+      ['(Il gratte à la porte. Il veut quoi ?)', 'Sortir. Puis rentrer. Puis sortir.', 'Tu as tout compris. Il est déjà revenu.', 'Sortir.', 'Oui. Et maintenant il veut rentrer. Tu étais assis.', 'Rien, il s’ennuie.', 'Il te montre le tapis. Il était un peu tard.'],
+      ['(Une chaussure en morceaux. Qui a fait ça ?)', 'Le chat des voisins, évidemment.', 'UTRECHED confirme cette version. Un lacet dépasse.', 'UTRECHED.', 'Il est profondément blessé. Il a encore un lacet dans la gueule.', 'C’est moi.', 'Personne n’y croit. Lui, si. Il est déçu.'],
+      ['(Il attend. C’est QUI, le bon chien ?)', 'C’EST LUI ! C’est lui le bon chien !', 'Sa queue a renversé un verre, une lampe et un enfant.', 'Ça dépend des critères.', 'Il ne connaît pas ce mot. Il a compris le ton.', 'Le chien des voisins.', 'Il a tout entendu. TOUT.'],
+      ['(Il a pris tout le lit. Tu dors où ?)', 'Sur les douze centimètres qui restent.', 'Il s’étire. Dix centimètres.', 'Dans mon lit, je le pousse.', 'Trente kilos de chien mou. Tu t’es fait mal au dos.', 'Sur le canapé.', 'Il y est déjà. On ne sait pas comment.'],
+      ['(Il pose fièrement. C’est quoi, sa race ?)', 'Munsterlander.', 'Du premier coup ! Il t’en présente un autre. C’est lui aussi.', 'Une petite vache.', 'Les taches, c’est trompeur. Il a fait « meuh », par dépit.', 'Un tapis.', 'Il a mordu le vrai tapis, pour montrer la différence.'],
+      ['(Il rapporte la balle, mais ne la lâche pas.)', 'J’en sors une deuxième.', 'Il lâche la première. Tu es un génie. Il a déjà oublié pourquoi.', 'Je tire dessus.', 'C’est exactement ce qu’il voulait. Tu as perdu une épaule.', 'Je lui explique le principe.', 'Il t’écoute. Il n’a aucune intention de changer.'],
+      ['(Il rentre, trempé. Où va-t-il se secouer ?)', 'Sur moi. Toujours sur moi.', 'Tu avais prévu la serviette. Il est presque déçu.', 'Dehors, il est bien élevé.', 'Il a attendu d’être au milieu du salon.', 'Dans la salle de bains.', 'Il y est allé. Pour manger le savon.'],
+    ],
     attaques: {
       balles: 'UTRECHED utilise LANCE LA BALLE ! Non, l’autre. Non, toutes.',
       langue: 'UTRECHED utilise GROSSE LÉCHOUILLE !',
@@ -304,6 +329,17 @@ const T = {
       ['Ils font quoi pour les fêtes, ta BELLE-FAMILLE ?', 'Aucune idée. Je suis venu ici.', 'Bien. TRÈS bien.', 'Ils nous invitent, d’ailleurs.', 'Je vois. JE VOIS.', 'Tu pourrais venir avec nous !', 'Plutôt manger un surgelé.'],
       ['Tu as bien pris un parapluie ?', 'Oui. Et le petit de secours.', 'Voilà. Voilà mon fils.', 'Il fait beau.', 'C’est exactement ce que disait ton oncle.', 'Non.', 'Je te l’apporte. Ne bouge pas. J’en ai pour six heures.'],
     ],
+    quizAide: 'MAMAN s’inquiète encore plus !',
+    quiz: [
+      ['À quelle heure on peut appeler sa mère ?', 'À toute heure.', 'Bonne réponse. Alors pourquoi le téléphone ne sonne JAMAIS ?', 'Pas trop tard, pour ne pas te déranger.', 'Me DÉRANGER ? Je dors à côté du téléphone !', 'Le dimanche.', 'Un jour sur sept. Comme les poubelles.'],
+      ['Tu as mangé quoi, à midi ?', 'Des légumes. Des verts.', 'Je n’y crois pas une seconde. Mais ça fait plaisir.', 'Un sandwich.', 'Un SANDWICH. Debout, en plus, je parie.', 'Rien, je n’ai pas eu le temps.', 'Ne bouge pas. J’ai un gratin dans la voiture.'],
+      ['C’est quand, mon anniversaire ?', 'Le jour où je t’appelle en premier.', 'Tu ne sais pas. Mais c’est très bien rattrapé.', 'En mars ?', '« En mars ? » Avec un point d’interrogation.', 'Mon téléphone me le dira.', 'Je vais m’asseoir deux minutes.'],
+      ['Combien de pulls pour aller chercher le courrier ?', 'Deux. Et l’écharpe.', 'Et le bonnet ? Bon. Je ne dis rien. Deux, c’est un début.', 'Aucun, c’est à dix mètres.', 'Ta grand-tante aussi, c’était à dix mètres.', 'Un seul.', 'Un seul. Et une ambulance, tu la veux avec ou sans chauffage ?'],
+      ['Tu reconnais ce TUPPERWARE ?', 'Oui. Je te le rends lavé, avec le couvercle.', 'Avec le COUVERCLE ? Je n’ai plus rien à t’apprendre.', 'Je croyais que c’était un cadeau.', 'Un Tupperware ne se donne pas. Il se PRÊTE.', 'Je l’ai perdu.', 'C’était le bleu. LE BLEU, {p}.'],
+      ['Ton cousin s’est acheté une maison. Je dis ça comme ça.', 'Il paraît qu’elle est humide.', 'Je le SAVAIS. Je l’ai dit à ta tante. (Elle est ravie.)', 'C’est bien pour lui.', 'C’est bien pour LUI. Et pour MOI ?', 'Moi, j’ai une boîte de NFC.', 'Et ça tient chaud, une boîte de NFC ?'],
+      ['Elle a quoi de plus que moi, la BELLE-MÈRE ?', 'Rien. Un sourire un peu forcé, peut-être.', 'Ah, tu as remarqué aussi ? Reprends du gâteau.', 'Un jardin.', 'J’ai un BALCON. Avec du THYM.', 'Ce n’est pas un concours.', 'C’est ce que disent ceux qui ont perdu.'],
+      ['Mon imprimante ne marche plus.', 'Je regarde ça juste après le dessert.', 'Mon fils, l’ingénieur ! (Elle ouvre la fenêtre pour le crier.)', 'Tu l’as redémarrée ?', 'Je l’ai éteinte en 2019. Depuis, je n’ose plus.', 'Il faut lire la notice.', 'La notice, c’est TOI.'],
+    ],
     repas: {
       debut: ['MAMAN : « Bon. Tu vas manger quelque chose. »'],
       plats: ['Un peu de gratin ?', 'Du rôti ?', 'Un bout de fromage ?', 'Des pâtes, au cas où ?', 'De la soupe ? Elle est liquide, ça ne compte pas.', 'Une clémentine ?', 'De la bûche ?', 'Et l’autre bûche ?', 'Un yaourt, pour faire descendre ?', 'Re-gratin ?'],
@@ -336,6 +372,17 @@ const T = {
     tue: ['LÉVIASAPIN est mort.', 'Il fallait l’ATTRAPER, {p}.', 'Bon. On va dire qu’on n’a rien vu.'],
     tueCourt: ['Mort. Encore. Tu n’as pas la main légère.', 'Et un légendaire de moins.', 'Tu l’as encore tué. Il a une famille, tu sais.', 'Mort. Même MARINE aurait mieux géré le budget de PV.'],
     unPv: ['Il est à 1 PV !', 'Maintenant, il faut l’attraper. Une BALL suffit.', '(C’est faux.)'],
+    quizQui: 'L’ESPRIT DE NOËL',
+    quiz: [
+      ['Que fait-on du sapin, le 2 février ?', 'Il est encore là. On assume.', 'LÉVIASAPIN est ému. Enfin quelqu’un qui comprend.', 'On le jette.', 'Il a vu des amis partir comme ça.', 'On en fait du petit bois.', 'Il l’a TRÈS mal pris.'],
+      ['Tu ouvres ton cadeau : c’est un pull. Tu dis quoi ?', '« Il ne fallait pas ! »', 'Techniquement, tu n’as pas menti.', '« Tu as gardé le ticket ? »', 'Un ange passe. Il a le même pull.', '« Encore ? »', 'Ta mère l’a entendu. À 700 kilomètres.'],
+      ['Il reste une seule part de bûche. Elle est à qui ?', 'À celui qui débarrasse.', 'Silence. Plus personne n’a faim. Tu l’as pour toi tout seul.', 'À moi.', 'Douze fourchettes se sont levées en même temps.', 'On la coupe en douze.', 'Tu as eu la petite scie en plastique.'],
+      ['La guirlande est éteinte. Quelle ampoule est grillée ?', 'La dernière que je testerai.', 'Tu as déjà fait ça. Ça se voit dans tes yeux.', 'La première.', 'Personne n’a jamais eu cette chance. Personne.', 'Toutes.', 'Maintenant, oui.'],
+      ['Comment démêle-t-on une guirlande ?', 'On en rachète une.', 'La sagesse. LÉVIASAPIN s’incline.', 'Avec de la patience.', 'Certains y sont depuis 2011.', 'On tire un bon coup.', 'Le nœud a gagné un niveau.'],
+      ['Le sapin perd ses aiguilles. Jusqu’à quand ?', 'Juillet. Pieds nus.', 'Tu en as une sous le talon, là, non ?', 'Jusqu’à Noël.', 'Ha. Ha ha. Ha.', 'Il est garanti sans aiguilles.', 'Il t’en envoie une poignée. Garantie comprise.'],
+      ['À quelle heure passe le Père Noël ?', 'Quand le dernier adulte a fini le montage.', 'Il manque une vis. Il manque toujours une vis.', 'À minuit pile.', 'Il a eu un souci de NFC. Il est encore devant la porte.', 'Entre 8 h et 19 h.', 'Il a laissé un avis de passage.'],
+      ['100 divisé par 2, et encore par 2 ?', '25.', 'Et tu l’as fait sous la pluie, face à un sapin. Respect.', '50.', 'Tu es ingénieur. INGÉNIEUR.', 'Ça dépend du vent.', 'Le vent n’a pas aimé.'],
+    ],
     tours: { eclairs: 'LÉVIASAPIN utilise ORAGE !', guirlande: 'LÉVIASAPIN utilise GUIRLANDE !', maree: 'LÉVIASAPIN utilise GRANDE MARÉE !', boules: 'LÉVIASAPIN utilise BOULES DE NOËL !' },
     modes: { anneau: 'A quand l’anneau touche le cercle !', glisse: 'Il gigote ! A quand il est dans la mire !', jauge: 'Le vent se lève ! A dans la zone verte !' },
     rate: ['À côté !', 'Dans l’eau !', 'Tu visais quoi ?', 'La mouette l’a prise.', 'Raté. Il a bâillé.'],
@@ -468,7 +515,7 @@ function* dire(textes, qui, v) {
       yield;
       b.t++;
       if (b.n < b.texte.length) { b.n = Math.min(b.texte.length, b.n + (IN.a && b.t > 14 ? 3 : 1.1)); if (b.t % 4 === 0) son('bip'); }
-      if (IN.aP || IN.bP) { if (b.n < b.texte.length) b.n = b.texte.length; else break; }
+      if ((IN.aP || IN.bP) && b.t > (C ? 14 : 0)) { if (b.n < b.texte.length) b.n = b.texte.length; else break; }
     }
     son('ok');
   }
@@ -477,22 +524,22 @@ function* dire(textes, qui, v) {
 function* choisir(question, options, o) {
   o = o || {};
   if (question) UI.box = { qui: o.qui || null, texte: fmt(question, o.v), n: 0, t: 0, fixe: true };
-  const m = UI.menu = { opts: options.map(x => fmt(x)), sel: 0, cols: o.cols || 1, chrono: o.chrono || 0, chrono0: o.chrono || 0, tap: null, t: 0 };
+  const m = UI.menu = { opts: options.map(x => fmt(x)), sel: 0, cols: o.cols || 1, chrono: o.chrono || 0, chrono0: o.chrono || 0, tap: null, t: 0, garde: C ? 32 : 8 }; // garde : le temps de lever les doigts, rien ne repond
   let res = -1;
   for (;;) {
     yield;
     m.t++;
     if (UI.box) UI.box.n = Math.min(UI.box.texte.length, UI.box.n + 2.5);
-    if (IN.dirP) {
+    if (IN.dirP && m.t > m.garde) {
       const n = m.opts.length, c = m.cols; let s = m.sel;
       if (IN.dirP === 'haut') s -= c; if (IN.dirP === 'bas') s += c;
       if (IN.dirP === 'gauche' && c > 1 && s % c > 0) s--; if (IN.dirP === 'droite' && c > 1 && s % c < c - 1) s++;
       if (s < 0) s += n; if (s >= n) s -= n;
       if (s !== m.sel) { m.sel = s; son('bip'); }
     }
-    if (m.tap !== null && m.t > 6) { res = m.tap; break; }
-    if (IN.aP && m.t > 10) { res = m.sel; break; }
-    if (m.chrono) { m.chrono--; if (m.chrono % 60 === 0 && m.chrono <= 300) son('tic'); if (m.chrono <= 0) break; }
+    if (m.tap !== null && m.t > m.garde) { res = m.tap; break; }
+    if (IN.aP && m.t > m.garde) { res = m.sel; break; }
+    if (m.chrono && m.t > m.garde) { m.chrono--; if (m.chrono % 60 === 0 && m.chrono <= 300) son('tic'); if (m.chrono <= 0) break; }
   }
   son('ok'); UI.menu = null; UI.box = null;
   return res;
@@ -507,7 +554,7 @@ function* ecranMort(id) {
   yield* attendre(26);
   UI.mort = { nom: m[0], texte: fmt(m[1]), neuve, palier: T.mort.paliers[S.morts] || null, t: 0 };
   if (neuve) son('dex');
-  for (;;) { yield; UI.mort.t++; if (UI.mort.t > (neuve || UI.mort.palier ? 24 : 12) && (IN.aP || IN.bP)) break; }
+  for (;;) { yield; UI.mort.t++; if (UI.mort.t > (C ? 40 : neuve || UI.mort.palier ? 24 : 12) && (IN.aP || IN.bP)) break; }
   UI.mort = null; son('ok');
 }
 function pas() {
@@ -938,7 +985,7 @@ function* passageSecret() {
 function* arriveeLigue() { yield* attendre(20); yield* dire(T.ligue.arrivee, 'LE CONCIERGE'); }
 const AW = 156, AH = 80;
 let C = null; // le combat en cours
-const AIDE = { legende: { pv: 15, tous: 1, max: 75, calme: 3 } }, AIDE_NORMALE = { pv: 4, tous: 2, max: 20, calme: 5 };
+const AIDE = { legende: { pv: 20, tous: 1, max: 100, calme: 2 } }, AIDE_NORMALE = { pv: 10, tous: 1, max: 60, calme: 2 };
 const aide = nom => AIDE[nom] || AIDE_NORMALE;
 const bonusPv = (nom, n) => { const a = aide(nom); return Math.min(a.max, a.pv * Math.floor(n / a.tous)); };
 const soinClem = () => C.nom === 'legende' ? Math.max(20, Math.ceil(C.pvMax / 2)) : 8;
@@ -976,13 +1023,13 @@ function* versHall(suivant) {
 }
 function mi(ok) { if (ok && !S.mi[C.nom]) { S.mi[C.nom] = 1; sauver(); toast(T.combat.mi, 130); son('sauve'); return true; } return false; }
 const reprise = (nom, a, b) => S.mi[nom] ? b : a;
-const HARGNE = { marine: 1, utreched: 2, maman: 1.3, legende: 2.2 };
+const HARGNE = { marine: 1.5, utreched: 2, maman: 2.4, legende: 2.2 };
 const hargne = () => HARGNE[C.nom] * Math.max(0, 1 - (S.echecs[C.nom] || 0) / aide(C.nom).calme);
 function blesse(n, id) {
   const D = C.D;
   if (D && D.inv > 0) return false;
   if (D) n = Math.round(n * (1 + hargne() * 0.8));
-  C.pv -= n; if (D) D.inv = 48; G.secousse = 8; son('aie'); HOOK.vibre(40);
+  C.pv -= n; if (D) D.inv = 80; G.secousse = 8; son('aie'); HOOK.vibre(40);
   if (C.pv <= 0) {
     if (C.echarpe) { C.echarpe = false; C.pv = 8; G.flash = 10; son('soin'); toast('L’ÉCHARPE de MAMAN te sauve ! +8 PV', 150); if (D) D.inv = 120; return true; }
     C.pv = 0; throw new Mort(id);
@@ -991,7 +1038,7 @@ function blesse(n, id) {
 }
 function* esquive(noms, duree, o) {
   noms = [].concat(noms);
-  const D = C.D = Object.assign({ t: 0, duree, p: { x: AW / 2, y: AH * 0.62 }, tirs: [], inv: 30, zone: { x: 0, y: 0, w: AW, h: AH }, noms, att: noms.map(n => ({ n, f: ATTAQUES[n], e: {} })), bouge: false, m: ATTAQUES[noms[0]].m, vit: 1.55, vb: Math.min(1.35, 1 + C.tours * 0.03) + hargne() * 0.14 }, o);
+  const D = C.D = Object.assign({ t: 0, duree, pv0: C.pv, p: { x: AW / 2, y: AH * 0.62 }, tirs: [], inv: 30, zone: { x: 0, y: 0, w: AW, h: AH }, noms, att: noms.map(n => ({ n, f: ATTAQUES[n], e: {} })), bouge: false, m: ATTAQUES[noms[0]].m, vit: 1.55, vb: Math.min(1.05, 0.85 + C.tours * 0.015) + hargne() * 0.1 }, o);
   for (const a of D.att) if (a.f.debut) a.f.debut(D, a.e);
   for (let i = 0; i < 24; i++) { D.ouvre = i / 24; yield; }
   D.ouvre = 1;
@@ -1009,13 +1056,15 @@ function* esquive(noms, duree, o) {
       if (b.arme > 0) { if (--b.arme === 0 && b.son) son(b.son); } else { const q = b.ay ? 1 : D.vb; b.x += (b.vx || 0) * q; b.y += (b.vy || 0) * q; if (b.ay) b.vy += b.ay; if (b.pas) b.pas(b, D); }
       if (b.vie !== undefined && --b.vie <= 0 || b.mort || (!b.reste && (b.x < -50 || b.x > AW + 50 || b.y < -60 || b.y > AH + 30))) { D.tirs.splice(i, 1); continue; }
       if (b.arme > 0 || b.inerte) continue;
-      const touche = b.r ? Math.hypot(b.x - D.p.x, b.y - D.p.y) < b.r + 2.4 : D.p.x > b.x - 2 && D.p.x < b.x + b.w + 2 && D.p.y > b.y - 2 && D.p.y < b.y + b.h + 2;
+      const touche = b.r ? Math.hypot(b.x - D.p.x, b.y - D.p.y) < b.r + 1.6 : D.p.x > b.x - 1 && D.p.x < b.x + b.w + 1 && D.p.y > b.y - 1 && D.p.y < b.y + b.h + 1;
       if (!touche) continue;
       if (b.pris) { b.pris(b, D); D.tirs.splice(i, 1); }
       else blesse(b.deg || 4, b.m || D.m);
     }
   }
-  C.D = null;
+  D.tirs = []; D.prevu = null; D.regard = 0; if (!D.gagne) toast(pioche(C.pv < D.pv0 ? T.combat.aieFin : T.combat.ouf), 75);
+  for (let i = 14; i > 0; i--) { D.ouvre = i / 14; yield; }
+  C.D = null; yield* attendre(46);
   return D;
 }
 const tir = (D, b) => { D.tirs.push(b); return b; };
@@ -1024,61 +1073,61 @@ const ATTAQUES = {
   frontieres: { m: 'frontieres',
     debut(D, e) { e.cible = null; e.n = 0; },
     pas(D, e, t) {
-      const k = t % 84;
-      if (k === 1) { e.n++; const w = Math.max(38, 104 - e.n * 14), h = Math.max(28, 58 - e.n * 6); e.cible = { w, h, x: borne(D.p.x - w / 2 + entre(-46, 46), 2, AW - w - 2), y: borne(D.p.y - h / 2 + entre(-26, 26), 2, AH - h - 2) }; D.prevu = e.cible; son('tic'); }
-      if (k === 50) { const c = e.cible, p = D.p; if (p.x < c.x || p.x > c.x + c.w || p.y < c.y || p.y > c.y + c.h) blesse(5, 'frontieres'); D.zone = Object.assign({}, c); D.prevu = null; D.barbeles = true; son('porte'); G.secousse = 5; }
-      if (k === 83) { D.zone = { x: 0, y: 0, w: AW, h: AH }; D.barbeles = false; }
-      if (t % 38 === 20) { const g = hasard() < 0.5; const y = entre(8, AH - 8); const [vx, vy] = vers(g ? -8 : AW + 8, y, D.p, 1.15); tir(D, { x: g ? -8 : AW + 8, y, vx, vy, r: 5, k: 'non', deg: 2 }); }
+      const k = t % 108;
+      if (k === 1) { e.n++; const w = Math.max(56, 108 - e.n * 12), h = Math.max(38, 62 - e.n * 5); e.cible = { w, h, x: borne(D.p.x - w / 2 + entre(-46, 46), 2, AW - w - 2), y: borne(D.p.y - h / 2 + entre(-26, 26), 2, AH - h - 2) }; D.prevu = e.cible; son('tic'); }
+      if (k === 70) { const c = e.cible, p = D.p; if (p.x < c.x || p.x > c.x + c.w || p.y < c.y || p.y > c.y + c.h) blesse(4, 'frontieres'); D.zone = Object.assign({}, c); D.prevu = null; D.barbeles = true; son('porte'); G.secousse = 5; }
+      if (k === 107) { D.zone = { x: 0, y: 0, w: AW, h: AH }; D.barbeles = false; }
+      if (t % 64 === 20) { const g = hasard() < 0.5; const y = entre(8, AH - 8); const [vx, vy] = vers(g ? -8 : AW + 8, y, D.p, 1.15); tir(D, { x: g ? -8 : AW + 8, y, vx, vy, r: 5, k: 'non', deg: 2 }); }
     } },
   doigts: { m: 'doigts',
     pas(D, e, t) {
-      const c = Math.max(22, 40 - t / 26);
+      const c = Math.max(38, 54 - t / 26);
       if (t - (e.d || -99) < c) return; e.d = t;
       const hor = hasard() < 0.5, larg = 11;
-      if (hor) tir(D, { x: 0, y: borne(D.p.y - larg / 2 + entre(-5, 5), 0, AH - larg), w: AW, h: larg, k: 'doigt', hor, g: hasard() < 0.5, arme: 34, vie: 46, son: 'laser', reste: 1 });
-      else tir(D, { x: borne(D.p.x - larg / 2 + entre(-5, 5), 0, AW - larg), y: 0, w: larg, h: AH, k: 'doigt', hor, arme: 34, vie: 46, son: 'laser', reste: 1 });
+      if (hor) tir(D, { x: 0, y: borne(D.p.y - larg / 2 + entre(-5, 5), 0, AH - larg), w: AW, h: larg, k: 'doigt', hor, g: hasard() < 0.5, arme: 46, vie: 58, son: 'laser', reste: 1 });
+      else tir(D, { x: borne(D.p.x - larg / 2 + entre(-5, 5), 0, AW - larg), y: 0, w: larg, h: AH, k: 'doigt', hor, arme: 46, vie: 58, son: 'laser', reste: 1 });
     } },
   assistants: { m: 'assistants',
     pas(D, e, t) {
-      if (t % 34 === 5) { const g = hasard() < 0.5; tir(D, { x: g ? -10 : AW + 10, y: entre(8, AH - 8), vx: (g ? 1 : -1) * entre(0.55, 0.95), vy: 0, r: 6, k: 'fantome', ph: entre(0, 6), pas(b) { b.y += Math.sin(b.t / 16 + b.ph) * 0.75; b.inerte = (b.t + b.ph * 20) % 100 < 36; } }); }
+      if (t % 50 === 5) { const g = hasard() < 0.5; tir(D, { x: g ? -10 : AW + 10, y: entre(8, AH - 8), vx: (g ? 1 : -1) * entre(0.55, 0.95), vy: 0, r: 6, k: 'fantome', deg: 3, ph: entre(0, 6), pas(b) { b.y += Math.sin(b.t / 16 + b.ph) * 0.75; b.inerte = (b.t + b.ph * 20) % 100 < 36; } }); }
       if (t % 62 === 30) tir(D, { x: entre(14, AW - 14), y: -6, vx: 0, vy: 0.55, r: 6, k: 'billet', pris() { C.jauge = Math.max(0, C.jauge - 1); son('piece'); C.eclat = 14; } });
     } },
   jordan: { m: 'jordan',
     debut(D, e) { e.trace = []; },
     pas(D, e, t) {
       e.trace.push({ x: D.p.x, y: D.p.y });
-      const met = d => { const b = tir(D, { x: -30, y: -30, r: 5, k: 'jordan', reste: 1, deg: 3, pas(b) { const q = e.trace[e.trace.length - 1 - d]; if (q) { b.x = q.x; b.y = q.y; } } }); return b; };
-      if (t === 64) met(60); if (t === 300) met(120);
-      if (t > 80 && t % 52 === 0) { const j = D.tirs.find(b => b.k === 'jordan'); if (j) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + t; tir(D, { x: j.x, y: j.y, vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, r: 3, k: 'coeur', deg: 2, arme: 12 }); } }
+      const met = d => { const b = tir(D, { x: -30, y: -30, r: 5, k: 'jordan', reste: 1, deg: 2, pas(b) { const q = e.trace[e.trace.length - 1 - d]; if (q) { b.x = q.x; b.y = q.y; } } }); return b; };
+      if (t === 74) met(70);
+      if (t > 80 && t % 76 === 0) { const j = D.tirs.find(b => b.k === 'jordan'); if (j) for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + t; tir(D, { x: j.x, y: j.y, vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, r: 3, k: 'coeur', deg: 2, arme: 12 }); } }
     } },
   detail: { m: 'detail',
     pas(D, e, t) {
-      if (t % 74 === 8) { const x = entre(20, AW - 20), n = 11, tr = Math.floor(entre(0, n)); for (let i = 0; i < n; i++) { if (i === tr || i === (tr + 1) % n) continue; const a = i / n * 6.283; tir(D, { x, y: 6, vx: Math.cos(a) * 0.72, vy: Math.sin(a) * 0.72, r: 4, k: 'boulet', nie: 40, deg: 3, arme: 16 }); } }
-      if (t % 19 === 0) { const x = borne(D.p.x + entre(-40, 40), 6, AW - 6); tir(D, { x, y: -8, vx: 0, vy: 0.85, r: 4, k: 'boulet', nie: 46, deg: 3 }); }
+      if (t % 100 === 8) { const x = entre(20, AW - 20), n = 11, tr = Math.floor(entre(0, n)); for (let i = 0; i < n; i++) { if (i === tr || i === (tr + 1) % n || i === (tr + 2) % n) continue; const a = i / n * 6.283; tir(D, { x, y: 6, vx: Math.cos(a) * 0.72, vy: Math.sin(a) * 0.72, r: 4, k: 'boulet', nie: 40, deg: 3, arme: 16 }); } }
+      if (t % 32 === 0) { const x = borne(D.p.x + entre(-40, 40), 6, AW - 6); tir(D, { x, y: -8, vx: 0, vy: 0.85, r: 4, k: 'boulet', nie: 46, deg: 3 }); }
     } },
   balles: { m: 'balle',
-    pas(D, e, t) { if (t % 96 === 6 && t < D.duree - 60) { const g = hasard() < 0.5; tir(D, { x: g ? -6 : AW + 6, y: entre(4, 26), vx: (g ? 1 : -1) * entre(0.8, 1.35), vy: 0, ay: 0.055, r: 5, k: 'balle', vie: 420, reste: 1, pas(b) { if (b.y > AH - 5) { b.y = AH - 5; b.vy = -Math.abs(b.vy) * 0.98; if (b.vy > -1.4) b.vy = -entre(1.8, 2.8); son('rebond'); } if (b.t > 30 && (b.x < 5 || b.x > AW - 5)) b.vx *= -1; b.x = b.t > 30 ? borne(b.x, 5, AW - 5) : b.x; } }); } } },
+    pas(D, e, t) { if (t % 130 === 6 && t < D.duree - 60) { const g = hasard() < 0.5; tir(D, { x: g ? -6 : AW + 6, y: entre(4, 26), vx: (g ? 1 : -1) * entre(0.8, 1.35), vy: 0, ay: 0.055, r: 5, k: 'balle', deg: 3, vie: 420, reste: 1, pas(b) { if (b.y > AH - 5) { b.y = AH - 5; b.vy = -Math.abs(b.vy) * 0.98; if (b.vy > -1.4) b.vy = -entre(1.8, 2.8); son('rebond'); } if (b.t > 30 && (b.x < 5 || b.x > AW - 5)) b.vx *= -1; b.x = b.t > 30 ? borne(b.x, 5, AW - 5) : b.x; } }); } } },
   langue: { m: 'langue',
-    pas(D, e, t) { if (t % 60 === 8) { const g = hasard() < 0.5, h = 21; tir(D, { x: 0, y: borne(D.p.y - h / 2, 0, AH - h), w: AW, h, k: 'langue', g, arme: 38, vie: 62, deg: 3, son: 'slurp', reste: 1 }); }
-      if (t % 46 === 30) tir(D, { x: entre(8, AW - 8), y: -8, vx: 0, vy: 0.9, r: 4, k: 'bave', deg: 2 }); } },
+    pas(D, e, t) { if (t % 84 === 8) { const g = hasard() < 0.5, h = 21; tir(D, { x: 0, y: borne(D.p.y - h / 2, 0, AH - h), w: AW, h, k: 'langue', g, arme: 48, vie: 70, deg: 3, son: 'slurp', reste: 1 }); }
+      if (t % 74 === 30) tir(D, { x: entre(8, AW - 8), y: -8, vx: 0, vy: 0.9, r: 4, k: 'bave', deg: 2 }); } },
   zoomies: { m: 'zoomies',
-    pas(D, e, t) { const c = t > 220 ? 30 : 42; if (t % c === 6) { const g = hasard() < 0.5, y = borne(D.p.y + entre(-8, 8), 10, AH - 10); tir(D, { x: g ? 0 : AW - 10, y: y - 4, w: 10, h: 8, k: 'poussiere', inerte: true, vie: 34, reste: 1, g }); tir(D, { x: g ? -30 : AW + 30, y, vx: (g ? 1 : -1) * 4, vy: 0, r: 9, k: 'chien', g, arme: 32, deg: 4, son: 'ouaf', pas(b) { b.y += Math.sin(b.t / 5) * 0.8; } }); } } },
+    pas(D, e, t) { const c = t > 180 ? 50 : 60; if (t % c === 6) { const g = hasard() < 0.5, y = borne(D.p.y + entre(-8, 8), 10, AH - 10); tir(D, { x: g ? 0 : AW - 10, y: y - 4, w: 10, h: 8, k: 'poussiere', inerte: true, vie: 44, reste: 1, g }); tir(D, { x: g ? -30 : AW + 30, y, vx: (g ? 1 : -1) * 4, vy: 0, r: 9, k: 'chien', g, arme: 42, deg: 4, son: 'ouaf', pas(b) { b.y += Math.sin(b.t / 5) * 0.8; } }); } } },
   pasbouger: { m: 'bouge',
-    debut(D, e) { e.prochain = 96; e.o = false; e.n = 0; D.croq = 0; for (let i = 0; i < 6; i++) tir(D, { x: 14 + i * 25 + entre(-6, 6), y: entre(12, AH - 12), r: 6, k: 'croquette', reste: 1, pris(b, D) { D.croq++; son('piece'); if (D.croq >= 6) D.fini = true; } }); D.regard = 0; },
+    debut(D, e) { e.prochain = 96; e.o = false; e.n = 0; D.croq = 0; for (let i = 0; i < 4; i++) tir(D, { x: 26 + i * 35 + entre(-6, 6), y: entre(12, AH - 12), r: 6, k: 'croquette', reste: 1, pris(b, D) { D.croq++; son('piece'); if (D.croq >= 4) D.fini = true; } }); D.regard = 0; },
     pas(D, e, t) {
-      if (t >= e.prochain) { e.o = !e.o; e.n = 0; e.prochain = t + (e.o ? entre(44, 72) : entre(50, 100)); if (!e.o) D.regard = 0; }
-      if (e.o) { e.n++; D.regard = e.n > 16 ? 2 : 1; if (e.n === 1) son('alerte'); if (e.n > 18 && D.bouge) { if (blesse(4, 'bouge')) son('ouaf'); } }
-      if (t === D.duree - 1 && D.croq < 6) { D.inv = 0; blesse(3, 'bouge'); }
+      if (t >= e.prochain) { e.o = !e.o; e.n = 0; e.prochain = t + (e.o ? entre(56, 76) : entre(70, 110)); if (!e.o) D.regard = 0; }
+      if (e.o) { e.n++; D.regard = e.n > 26 ? 2 : 1; if (e.n === 1) son('alerte'); if (e.n > 30 && D.bouge) { if (blesse(3, 'bouge')) son('ouaf'); } }
+      if (t === D.duree - 1 && D.croq < 4) { D.inv = 0; blesse(2, 'bouge'); }
     } },
   telephone: { m: 'telephone',
     pas(D, e, t) {
-      if (t % 58 === 6 && t < D.duree - 100) tir(D, { x: entre(12, AW - 12), y: entre(12, AH - 12), r: 7, k: 'tel', reste: 1, vie: 112, son: 1, pris() { son('decroche'); }, pas(b, D) { if (b.t % 26 === 1) son('sonne'); if (b.t > 108) { b.mort = true; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; tir(D, { x: b.x, y: b.y, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, r: 3, k: 'cri', deg: 3 }); } son('klaxon'); } } });
-      if (t % 64 === 40) { const g = hasard() < 0.5, y = entre(8, AH - 8); const [vx, vy] = vers(g ? -8 : AW + 8, y, D.p, 0.75); tir(D, { x: g ? -8 : AW + 8, y, vx, vy, r: 5, k: 'telgris', deg: 2 }); }
+      if (t % 84 === 6 && t < D.duree - 90) tir(D, { x: entre(12, AW - 12), y: entre(12, AH - 12), r: 7, k: 'tel', reste: 1, vie: 156, son: 1, pris() { son('decroche'); }, pas(b, D) { if (b.t % 26 === 1) son('sonne'); if (b.t > 150) { b.mort = true; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; tir(D, { x: b.x, y: b.y, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, r: 3, k: 'cri', deg: 3 }); } son('klaxon'); } } });
+      if (t % 90 === 40) { const g = hasard() < 0.5, y = entre(8, AH - 8); const [vx, vy] = vers(g ? -8 : AW + 8, y, D.p, 0.75); tir(D, { x: g ? -8 : AW + 8, y, vx, vy, r: 5, k: 'telgris', deg: 2 }); }
     } },
   clementines: { m: 'clementine',
-    pas(D, e, t) { if (t % 19 === 4) tir(D, { x: borne(D.p.x + entre(-44, 44), 6, AW - 6), y: -8, vx: entre(-0.2, 0.2), vy: 0.7, ay: 0.022, r: 5, k: 'clem', pas(b, D) { if (b.y > AH - 5) { b.mort = true; son('rebond'); for (const s of [-1, 1]) tir(D, { x: b.x, y: AH - 6, vx: s * entre(0.6, 1), vy: -1.25, ay: 0.045, r: 3, k: 'quartier', deg: 2 }); } } }); } },
+    pas(D, e, t) { if (t % 32 === 4) tir(D, { x: borne(D.p.x + entre(-44, 44), 6, AW - 6), y: -8, vx: entre(-0.2, 0.2), vy: 0.7, ay: 0.022, r: 5, k: 'clem', pas(b, D) { if (b.y > AH - 5) { b.mort = true; son('rebond'); for (const s of [-1, 1]) tir(D, { x: b.x, y: AH - 6, vx: s * entre(0.6, 1), vy: -1.25, ay: 0.045, r: 3, k: 'quartier', deg: 2 }); } } }); } },
   assiettes: { m: 'assiette',
-    debut(D, e) { e.c = D.cadence || 44; },
+    debut(D, e) { e.c = D.cadence || 62; },
     pas(D, e, t) {
       const bas = Math.min(30, t / 13); D.sol = bas; D.zone = { x: 0, y: 0, w: AW, h: AH - bas };
       if (t % e.c === 6) { const g = hasard() < 0.5; tir(D, { x: g ? -10 : AW + 10, y: borne(D.p.y + entre(-10, 10), 6, AH - bas - 6), vx: (g ? 1 : -1) * entre(1.1, 1.6), vy: 0, r: 6, k: 'assiette', pas(b) { b.y += Math.sin(b.t / 14) * 0.35; } }); }
@@ -1086,39 +1135,39 @@ const ATTAQUES = {
   rdv: { m: 'rdv',
     debut(D, e) {
       D.cases = melange(['ORL', 'DERMATO', 'DENTISTE', 'OPHTALMO', 'CARDIO', 'OSTEO']);
-      const n = D.nb || 4; e.suite = []; while (e.suite.length < n) { const c = Math.floor(entre(0, 6)); if (c !== e.suite[e.suite.length - 1]) e.suite.push(c); }
-      D.duree = 70 * n + 40 + 105 * n + 20;
+      const n = D.nb || 3; e.suite = []; while (e.suite.length < n) { const c = Math.floor(entre(0, 6)); if (c !== e.suite[e.suite.length - 1]) e.suite.push(c); }
+      D.duree = 70 * n + 40 + 130 * n + 10;
     },
     pas(D, e, t) {
       const n = e.suite.length, a = 70 * n + 40;
       if (t < a) { const i = Math.floor(t / 70); D.montre = i < n && t % 70 < 56 ? e.suite[i] : null; D.phase = 'retiens'; if (t % 70 === 1 && i < n) son('note' + (e.suite[i] % 4)); return; }
-      D.montre = null; const u = t - a, i = Math.floor(u / 105), k = u % 105; if (i >= n) return;
-      D.phase = 'rdv'; D.rang = i + 1; D.reste = 1 - k / 90;
-      if (k === 60) son('tic');
-      if (k === 90) { const c = e.suite[i], cx = c % 3 * 52, cy = Math.floor(c / 3) * 40; D.eclair = { c, t: 14 }; const p = D.p; son('laser'); if (p.x < cx || p.x > cx + 52 || p.y < cy || p.y > cy + 40) { D.inv = 0; blesse(5, 'rdv'); } }
+      D.montre = null; const u = t - a, i = Math.floor(u / 130), k = u % 130; if (i >= n) return;
+      D.phase = 'rdv'; D.rang = i + 1; D.reste = 1 - k / 115;
+      if (k === 85) son('tic');
+      if (k === 115) { const c = e.suite[i], cx = c % 3 * 52, cy = Math.floor(c / 3) * 40; D.eclair = { c, t: 14 }; const p = D.p; son('laser'); if (p.x < cx || p.x > cx + 52 || p.y < cy || p.y > cy + 40) { D.inv = 0; blesse(4, 'rdv'); } }
       if (D.eclair && --D.eclair.t <= 0) D.eclair = null;
     } },
   voitures: { m: 'voiture',
     pas(D, e, t) {
-      const c = t > 200 ? 27 : 36;
-      if (t % c === 5) { let v = Math.floor(entre(0, 4)); if (hasard() < 0.45) v = borne(Math.floor(D.p.y / 20), 0, 3); const g = v % 2 === 0; if (e.v === v && hasard() < 0.6) v = (v + 1) % 4; e.v = v; const g2 = v % 2 === 0; tir(D, { x: g2 ? 2 : AW - 10, y: v * 20 + 6, w: 8, h: 8, k: 'phare', g: g2, inerte: true, vie: 34, reste: 1 }); tir(D, { x: g2 ? -34 : AW + 4, y: v * 20 + 3, w: 30, h: 14, vx: (g2 ? 1 : -1) * 3.1, k: 'voiture', g: g2, arme: 30, deg: 4, son: 'vroum' }); }
+      const c = t > 200 ? 44 : 52;
+      if (t % c === 5) { let v = Math.floor(entre(0, 4)); if (hasard() < 0.45) v = borne(Math.floor(D.p.y / 20), 0, 3); const g = v % 2 === 0; if (e.v === v && hasard() < 0.6) v = (v + 1) % 4; e.v = v; const g2 = v % 2 === 0; tir(D, { x: g2 ? 2 : AW - 10, y: v * 20 + 6, w: 8, h: 8, k: 'phare', g: g2, inerte: true, vie: 44, reste: 1 }); tir(D, { x: g2 ? -34 : AW + 4, y: v * 20 + 3, w: 30, h: 14, vx: (g2 ? 1 : -1) * 2.7, k: 'voiture', g: g2, arme: 42, deg: 4, son: 'vroum' }); }
     } },
   pantoufle: { m: 'pantoufle',
     debut(D, e) { e.n = 0; D.cadres = D.portraits ? [{ x: entre(18, AW - 18), y: 14 }] : null; },
     pas(D, e, t) {
-      const lance = () => { const g = hasard() < 0.5; tir(D, { x: g ? -10 : AW + 10, y: entre(10, AH - 10), a: g ? 0 : Math.PI, v: 1.18, r: 5, k: 'pantoufle', reste: 1, vie: 250, deg: 3, pas(b, D) { const c = Math.atan2(D.p.y - b.y, D.p.x - b.x); let d = ((c - b.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; b.a += borne(d, -0.03, 0.03); b.x += Math.cos(b.a) * b.v; b.y += Math.sin(b.a) * b.v; if (D.cadres) for (const q of D.cadres) if (!q.casse && Math.abs(b.x - q.x) < 13 && Math.abs(b.y - q.y) < 12) { q.casse = true; b.mort = true; D.gagne = true; D.fini = true; son('casse'); G.secousse = 14; } } }); son('pantoufle'); };
-      if (t === 6 || t % 150 === 0) lance();
-      if (!D.portraits && t % 70 === 40) tir(D, { x: entre(8, AW - 8), y: -8, vx: 0, vy: 0.9, r: 4, k: 'clem', deg: 2 });
+      const lance = () => { const g = hasard() < 0.5; tir(D, { x: g ? -10 : AW + 10, y: entre(10, AH - 10), a: g ? 0 : Math.PI, v: 1.1, r: 5, k: 'pantoufle', reste: 1, vie: 250, deg: 2, pas(b, D) { const c = Math.atan2(D.p.y - b.y, D.p.x - b.x); let d = ((c - b.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; b.a += borne(d, -0.024, 0.024); b.x += Math.cos(b.a) * b.v; b.y += Math.sin(b.a) * b.v; if (D.cadres) for (const q of D.cadres) if (!q.casse && Math.abs(b.x - q.x) < 13 && Math.abs(b.y - q.y) < 12) { q.casse = true; b.mort = true; D.gagne = true; D.fini = true; son('casse'); G.secousse = 14; } } }); son('pantoufle'); };
+      if (t === 6 || t % 200 === 0) lance();
+      if (!D.portraits && t % 100 === 40) tir(D, { x: entre(8, AW - 8), y: -8, vx: 0, vy: 0.9, r: 4, k: 'clem', deg: 2 });
     } },
   eclairs: { m: 'eclair',
-    pas(D, e, t) { const c = t > 200 ? 30 : 38; if (t % c === 5) { const x = borne(D.p.x + entre(-14, 14), 7, AW - 7); tir(D, { x: x - 7, y: 0, w: 14, h: AH, k: 'eclair', arme: 32, vie: 44, son: 'tonnerre2', reste: 1 }); const x2 = entre(7, AW - 7); if (Math.abs(x2 - x) > 34) tir(D, { x: x2 - 7, y: 0, w: 14, h: AH, k: 'eclair', arme: 32, vie: 44, reste: 1 }); } } },
+    pas(D, e, t) { const c = t > 200 ? 50 : 58; if (t % c === 5) { const x = borne(D.p.x + entre(-14, 14), 7, AW - 7); tir(D, { x: x - 7, y: 0, w: 14, h: AH, k: 'eclair', arme: 44, vie: 56, son: 'tonnerre2', reste: 1 }); const x2 = entre(7, AW - 7); if (Math.abs(x2 - x) > 34) tir(D, { x: x2 - 7, y: 0, w: 14, h: AH, k: 'eclair', arme: 44, vie: 56, reste: 1 }); } } },
   guirlande: { m: 'guirlande',
-    debut(D, e) { e.s = hasard() < 0.5 ? 1 : -1; for (const b of [0, 1]) for (let i = 1; i <= 7; i++) tir(D, { x: AW / 2, y: AH / 2, r: 3, k: 'ampoule', i, reste: 1, arme: 26, deg: 3, pas(q, D) { const a = b * Math.PI + e.s * D.t * 0.0165 + 0.8; q.x = AW / 2 + Math.cos(a) * i * 11.5; q.y = AH / 2 + Math.sin(a) * i * 11.5; } }); },
-    pas(D, e, t) { if (t % 66 === 40) { const g = hasard() < 0.5, y = entre(8, AH - 8); tir(D, { x: g ? -6 : AW + 6, y, vx: g ? 0.8 : -0.8, vy: 0, r: 3, k: 'boule', deg: 2 }); } } },
+    debut(D, e) { e.s = hasard() < 0.5 ? 1 : -1; for (const b of [0, 1]) for (let i = 1; i <= 7; i++) tir(D, { x: AW / 2, y: AH / 2, r: 3, k: 'ampoule', i, reste: 1, arme: 26, deg: 3, pas(q, D) { const a = b * Math.PI + e.s * D.t * 0.012 + 0.8; q.x = AW / 2 + Math.cos(a) * i * 11.5; q.y = AH / 2 + Math.sin(a) * i * 11.5; } }); },
+    pas(D, e, t) { if (t % 100 === 40) { const g = hasard() < 0.5, y = entre(8, AH - 8); tir(D, { x: g ? -6 : AW + 6, y, vx: g ? 0.8 : -0.8, vy: 0, r: 3, k: 'boule', deg: 2 }); } } },
   maree: { m: 'maree',
-    pas(D, e, t) { if (t % 76 === 6) { const g = hasard() < 0.5, trou = 27, y = entre(2, AH - trou - 2), v = (g ? 1 : -1) * 1.12, x = g ? -14 : AW + 2; for (const z of [{ y: 0, h: y }, { y: y + trou, h: AH - y - trou }]) if (z.h > 1) tir(D, { x, y: z.y, w: 12, h: z.h, vx: v, k: 'eau', deg: 4 }); } } },
+    pas(D, e, t) { if (t % 104 === 6) { const g = hasard() < 0.5, trou = 36, y = entre(2, AH - trou - 2), v = (g ? 1 : -1) * 1.12, x = g ? -14 : AW + 2; for (const z of [{ y: 0, h: y }, { y: y + trou, h: AH - y - trou }]) if (z.h > 1) tir(D, { x, y: z.y, w: 12, h: z.h, vx: v, k: 'eau', deg: 4 }); } } },
   boules: { m: 'boule',
-    pas(D, e, t) { if (t % 7 === 0) { const a = t * 0.113; tir(D, { x: AW / 2, y: 2, vx: Math.cos(a) * 0.95, vy: Math.abs(Math.sin(a)) * 0.95 + 0.12, r: 4, k: 'boule', i: t, deg: 3 }); } } },
+    pas(D, e, t) { if (t % 11 === 0) { const a = t * 0.113; tir(D, { x: AW / 2, y: 2, vx: Math.cos(a) * 0.95, vy: Math.abs(Math.sin(a)) * 0.95 + 0.12, r: 4, k: 'boule', i: t, deg: 3 }); } } },
 };
 function* menuCombat(q) { return yield* choisir(q || fmt(T.foret.ecureuil.question), T.combat.menu, { cols: 2 }); }
 function* manger(ligne, qui) {
@@ -1137,12 +1186,20 @@ function* sacMarine(M) {
   yield* dire(O[r][1]); return true;
 }
 const annonce = function* (t) { yield* dire(t); };
+function* riposte(quiz, qui, jeu, aide_) {
+  if (C.tours++ % 2 === 0) { yield* jeu(); return; }
+  const q = quiz(), reps = melange([[q[1], q[2], 1], [q[3], q[4], 0], [q[5], q[6], 0]]); C.prend('parle', 9999);
+  const r = reps[yield* choisir(q[0], reps.map(x => x[0]), { qui })];
+  if (r[2]) { C.prend(C.nom === 'utreched' || C.nom === 'maman' ? 'joie' : 'touche', 80); C.eclat = 20; C.soigne(3); toast(T.combat.bonne, 110); }
+  else { C.prend({ utreched: 'triste', maman: 'rage', marine: 'rire', legende: 'attaque' }[C.nom], 90); C.faux = (C.faux || 0) + 1; if (aide_ && C.faux % 2 === 0) { son('soin'); toast(aide_(), 150); } else { const n = Math.min(4, C.pv - 1); C.pv -= n; son('aie'); G.secousse = 8; HOOK.vibre(40); toast(fmt(T.combat.mauvaise, { n }), 110); } }
+  yield* dire(r[1]);
+}
 const sac = l => { let s = []; return () => { if (!s.length) s = melange(l); return s.pop(); }; };
 const COMBATS = {
   *marine(premiere) {
     const M = T.marine; new Combat('marine', { jauge: reprise('marine', 41, 23), max: 50, titre: M.nom, nomJauge: M.jauge, pourcent: true });
     if (premiere) { yield* dire(M.intro); S.vus.i_marine = 1; }
-    const debat = sac(M.debat), ordre = ['frontieres', 'doigts', 'assistants', 'jordan', 'detail'], suite = sac(ordre);
+    const debat = sac(M.debat), ordre = ['frontieres', 'doigts', 'assistants', 'jordan', 'detail'], suite = sac(ordre), quiz = sac(M.quiz); let jeux = 0;
     for (;;) {
       const c = yield* menuCombat();
       if (c === 0) { C.jauge += 3; C.prend('rire', 90); yield* dire(M.attaque); }
@@ -1157,10 +1214,9 @@ const COMBATS = {
       if (C.jauge >= 50) { yield* attendre(20); throw new Mort('elue'); }
       if (C.jauge < 5) break; mi(C.jauge <= 23);
       if (C.passe) { C.passe = false; continue; }
-      const papa = x => C.sansPapa && x === 'detail' ? 'doigts' : x;
-      const n = C.tours++, final = C.jauge <= 17 && !C.final;
-      if (final) { C.final = true; yield* annonce(M.attaques.final); C.prend('attaque', 60); yield* esquive(['frontieres', 'doigts'], 340); }
-      else { const a = papa(n < 5 ? ordre[n] : suite()); yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(S.mi.marine ? [a, C.sansPapa && a !== 'doigts' ? 'doigts' : { frontieres: 'detail', doigts: 'assistants', assistants: 'doigts', jordan: 'detail', detail: 'doigts' }[a]] : a, a === 'jordan' ? 480 : 420); }
+      const papa = x => C.sansPapa && x === 'detail' ? 'doigts' : x, final = C.jauge <= 17 && !C.final;
+      if (final) { C.final = true; yield* annonce(M.attaques.final); C.prend('attaque', 60); yield* esquive('frontieres', 330); }
+      else yield* riposte(quiz, M.quizQui, function* () { const a = papa(jeux < 5 ? ordre[jeux] : suite()); jeux++; yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(a, 330); }, () => { C.jauge = Math.min(48, C.jauge + 3); return M.quizAide; });
       if (C.jauge < 5) break;
     }
     C.prend('ko', 9999); musique(null); son('victoire'); yield* dire(M.victoire);
@@ -1169,8 +1225,8 @@ const COMBATS = {
   *utreched(premiere) {
     const U = T.utreched; new Combat('utreched', { jauge: reprise('utreched', 0, 50), max: 100, titre: U.nom, nomJauge: U.jauge });
     if (premiere) { yield* dire(U.intro); S.vus.i_utreched = 1; }
-    const niv = [[3, 0, 0], [4, 0, 0], [4, 1, 0], [6, 0, 0], [6, 0, 2], [6, 1, 1]], ordre = ['balles', 'langue', 'pasbouger', 'zoomies'];
-    let rang = reprise('utreched', 0, 3), coups = 0, ratesEnvers = 0, ratesMens = 0; const suite = sac(ordre);
+    const niv = [[3, 0, 0], [4, 0, 0], [3, 1, 0], [5, 0, 0], [5, 0, 1], [4, 1, 1]], ordre = ['balles', 'langue', 'pasbouger', 'zoomies'];
+    let rang = reprise('utreched', 0, 3), coups = 0, ratesEnvers = 0, ratesMens = 0, jeux = 0; const suite = sac(ordre), quiz = sac(U.quiz);
     while (rang < niv.length) {
       const c = yield* menuCombat();
       if (c === 0) { if (coups >= 3) throw new Mort('honte'); C.prend('triste', 120); yield* dire(U.attaque[Math.min(coups, 2)]); coups++; }
@@ -1182,9 +1238,9 @@ const COMBATS = {
         if (ok) { rang++; C.jauge = Math.round(rang / niv.length * 100); mi(rang >= 3); C.prend('joie', 100); son('ouaf'); C.eclat = 20; if (rang < niv.length) yield* dire(pioche(U.bon)); else break; }
         else { C.prend('triste', 80); blesse(2, 'langue'); yield* dire(pioche(U.mauvais)); if (env && ++ratesEnvers >= 2) yield* dire(U.indiceEnvers); if (men && ++ratesMens >= 1) yield* dire(U.indiceMensonge); }
       }
-      const k = C.tours++, dernier = rang === niv.length - 1 && !C.final;
-      if (dernier) { C.final = true; yield* annonce(U.attaques.final); yield* esquive(['balles', 'zoomies'], 400); }
-      else { const a = k < 4 ? ordre[k] : suite(); yield* annonce(U.attaques[a]); C.prend('joie', 60); yield* esquive(rang >= 3 && a !== 'pasbouger' ? [a, { balles: 'langue', langue: 'zoomies', zoomies: 'balles' }[a]] : a, a === 'pasbouger' ? 900 : 430); }
+      const dernier = rang === niv.length - 1 && !C.final;
+      if (dernier) { C.final = true; yield* annonce(U.attaques.final); yield* esquive(['balles', 'langue'], 300); }
+      else yield* riposte(quiz, U.nom, function* () { const a = jeux < 4 ? ordre[jeux] : suite(); jeux++; yield* annonce(U.attaques[a]); C.prend('joie', 60); yield* esquive(a, a === 'pasbouger' ? 700 : 330); }, C.clem > 0 ? () => { C.clem--; return U.quizAide; } : null);
     }
     C.prend('joie', 9999); musique(null); son('victoire'); yield* dire(U.victoire);
     yield* versHall('maman');
@@ -1195,13 +1251,13 @@ const COMBATS = {
       const k = Object.keys(M.souvenirs).find(k => S.dex[k]) || 'defaut'; C.prend('parle', 400);
       yield* dire(M.intro, null, { souvenir: fmt(M.souvenirs[k]) }); S.vus.i_maman = 1;
     }
-    const propos = sac(M.propos), ordre = ['telephone', 'clementines', 'rdv', 'assiettes', 'voitures', 'pantoufle'], suite = sac(ordre);
-    let repas = !!S.mi.maman;
+    const propos = sac(M.propos), ordre = ['telephone', 'clementines', 'rdv', 'assiettes', 'voitures', 'pantoufle'], suite = sac(ordre), quiz = sac(M.quiz);
+    let repas = !!S.mi.maman, jeux = 0;
     while (C.jauge > 0) {
       if (C.jauge <= 50 && !repas) {
         repas = true; yield* dire(M.repas.debut); let o = 0, n = 0;
-        for (const p of M.repas.plats.slice(0, 7)) { const r = yield* choisir(p, M.repas.choix, { cols: 2, qui: M.nom }); n += r === 0 ? 2 : 1; o += r === 0 ? 1 : 0; toast(pioche(r === 0 ? M.repas.oui : M.repas.non), 70); son('assiette'); }
-        yield* dire(M.repas.fin, null, { n, o }); C.prend('attaque', 60); yield* esquive('assiettes', 440, { cadence: Math.max(20, 40 - n) }); mi(true);
+        for (const p of M.repas.plats.slice(0, 5)) { const r = yield* choisir(p, M.repas.choix, { cols: 2, qui: M.nom }); n += r === 0 ? 2 : 1; o += r === 0 ? 1 : 0; toast(pioche(r === 0 ? M.repas.oui : M.repas.non), 70); son('assiette'); }
+        yield* dire(M.repas.fin, null, { n, o }); C.prend('attaque', 60); yield* esquive('assiettes', 300, { cadence: Math.max(44, 60 - n) }); mi(true);
       }
       const c = yield* menuCombat(); let rage = false;
       if (c === 0) { C.prend('rage', 120); yield* dire(M.attaque, M.nom); C.D = null; blesse(9, 'gifle'); C.jauge = Math.min(100, C.jauge + 5); }
@@ -1215,18 +1271,18 @@ const COMBATS = {
         yield* dire(r < 0 ? T.combat.tempsEcoule : '« ' + reps[r][1] + ' »', M.nom);
       }
       if (C.jauge <= 0) break;
-      if (rage) { yield* annonce(M.attaques.rage); C.prend('rage', 90); yield* esquive(['pantoufle', 'clementines'], 420); }
-      else { const k = C.tours++, a = k < ordre.length ? ordre[k] : suite(); yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(repas && a !== 'rdv' ? [a, { telephone: 'clementines', clementines: 'telephone', assiettes: 'clementines', voitures: 'telephone', pantoufle: 'clementines' }[a]] : a, 420, { nb: k < ordre.length ? 4 : 5 }); }
+      if (rage) { yield* annonce(M.attaques.rage); C.prend('rage', 90); yield* esquive('pantoufle', 300); }
+      else yield* riposte(quiz, M.nom, function* () { const a = jeux < ordre.length ? ordre[jeux] : suite(); jeux++; yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(a, 330); }, () => { C.jauge = Math.min(100, C.jauge + 5); return M.quizAide; });
     }
-    C.prend('parle', 200); yield* dire(M.finale); C.soigne(6);
-    for (let i = 0; i < 3;) { C.prend('attaque', 60); const D = yield* esquive('pantoufle', 700, { portraits: true }); if (D.gagne) { yield* dire(M.portrait[i]); i++; } }
+    C.prend('parle', 200); yield* dire(M.finale); C.soigne(10);
+    for (let i = 0; i < 3;) { C.prend('attaque', 60); const D = yield* esquive('pantoufle', 700, { portraits: true }); if (D.gagne) { yield* dire(M.portrait[i]); i += i ? 1 : 2; } }
     C.prend('joie', 9999); musique(null); son('victoire'); yield* dire(M.victoire);
     yield* versHall('legende');
   },
   *legende(premiere) {
     const L = T.legende; new Combat('legende', { jauge: 100, max: 100, titre: L.nom, nomJauge: L.jauge, exact: true, clem: 4, echarpe: true });
     if (premiere) { C.prend('arrive', 160); son('tonnerre'); G.flash = 12; G.secousse = 40; yield* dire(L.intro); S.vus.i_legende = 1; }
-    const tours = sac(['eclairs', 'guirlande', 'maree', 'boules']);
+    const tours = sac(['eclairs', 'guirlande', 'maree', 'boules']); C.quiz = sac(L.quiz);
     if (S.dizaine > 0 || S.vus.capture) C.jauge = 1;
     while (C.jauge !== 1) {
       const ops = L.attaques.map(a => a[0] + '  ' + (typeof a[1] === 'number' ? '−' + a[1] : a[1])).concat(['CLÉMENTINE  ×' + C.clem]);
@@ -1240,7 +1296,7 @@ const COMBATS = {
         if (!pile) yield* dire(L.tropFort);
         if (C.jauge === 1) break;
       }
-      const t = tours(); toast(L.tours[t], 100); C.prend('attaque', 60); yield* esquive(C.jauge < 50 ? [t, { eclairs: 'boules', guirlande: 'eclairs', maree: 'eclairs', boules: 'eclairs' }[t]] : t, 330);
+      yield* riposte(C.quiz, L.quizQui, function* () { const t = tours(); toast(L.tours[t], 100); C.prend('attaque', 60); yield* esquive(t, 300); });
     }
     yield* capture();
   },
@@ -1289,10 +1345,10 @@ function* capture() {
     if (mode !== modeVu) { modeVu = mode; toast(L.modes[mode], 170); }
     if (n === 29 && !S.vus.faux) { yield* fausseCapture(); C.lances++; S.dizaine = 3; S.vus.faux = 1; sauver(); continue; }
     const e = yield* lancerBall(mode, n);
-    if (e > 1) { toast(pioche(L.rate), 60); C.prend('attaque', 30); C.D = null; blesse(3, 'epuise'); yield* attendre(16); }
+    if (e > 1) { toast(pioche(L.rate), 60); C.prend('attaque', 30); C.D = null; blesse(2, 'epuise'); yield* attendre(16); }
     else { yield* secoue(e < 0.35 ? 3 : e < 0.7 ? 2 : 1); toast(L.echecs[n], 110); C.prend('sort', 24); son('casse'); G.secousse = 7; yield* attendre(20); C.ball = null; C.lances++; }
     if (e <= 1 && C.lances % 10 === 0) { S.dizaine = Math.min(3, C.lances / 10); sauver(); C.soigne(soinClem()); }
-    else if (e <= 1 && C.lances % 5 === 0) { const a = tours(); toast(L.tours[a], 100); C.prend('attaque', 60); yield* esquive(n >= 20 ? [a, { eclairs: 'boules', guirlande: 'eclairs', maree: 'eclairs', boules: 'eclairs' }[a]] : a, 270); }
+    else if (e <= 1 && C.lances % 5 === 0) yield* riposte(C.quiz, L.quizQui, function* () { const a = tours(); toast(L.tours[a], 100); C.prend('attaque', 60); yield* esquive(a, 240); });
     C.ball = null;
   }
   yield* attendre(30); musique(null); yield* dire(L.derniere);
@@ -2077,7 +2133,8 @@ let vuBox = '', vuMenu = null, vuMort = null, vuToast = '', vuHud = '', vuZone =
 const txt = (e, s) => { if (e.textContent !== s) e.textContent = s; };
 function interfaceHTML() {
   const b = UI.box, eb = $('#boite'); eb.hidden = !b; if (b) { const k = b.qui || ''; if (k !== eb._q) { eb._q = k; $('#qui').hidden = !k; $('#qui').textContent = k; } const n = Math.floor(b.n), s = b.texte.slice(0, n); txt($('#texte'), s); txt($('#fantome'), b.texte.slice(n)); $('#suite').hidden = !!UI.menu || n < b.texte.length; }
-  const m = UI.menu, em = $('#menu'); if (m !== vuMenu) { vuMenu = m; em.hidden = !m; em.innerHTML = ''; if (m) { em.className = 'cols' + m.cols + (m.opts.some(o => o.length > 24) ? ' long' : ''); m.opts.forEach((o, i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o; x.onpointerup = ev => { ev.stopPropagation(); m.tap = i; m.sel = i; }; em.append(x); }); } }
+  const m = UI.menu, em = $('#menu'); if (m !== vuMenu) { vuMenu = m; em.hidden = !m; em.innerHTML = ''; if (m) { em.className = 'cols' + m.cols + (m.opts.some(o => o.length > 24) ? ' long' : ''); m.opts.forEach((o, i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o; x.onpointerdown = () => { m.appui = m.t > m.garde ? i : -1; }; x.onpointerup = ev => { ev.stopPropagation(); if (m.appui === i) { m.tap = i; m.sel = i; } }; em.append(x); }); } }
+  em.classList.toggle('attend', !!m && m.t <= m.garde);
   if (m) { [...em.children].forEach((x, i) => x.classList.toggle('la', i === m.sel)); const c = $('#chrono'); c.hidden = !m.chrono0; if (m.chrono0) { c.firstChild.style.width = m.chrono / m.chrono0 * 100 + '%'; c.classList.toggle('vite', m.chrono < 300); } } else $('#chrono').hidden = true;
   jeu.classList.toggle('parle', !!(b || m)); jeu.classList.toggle('arene', !!(C && G.scene === C)); $('#panneau').hidden = !b && !m;
   const d = UI.mort; if (d !== vuMort) { vuMort = d; $('#mort').hidden = !d; if (d) { txt($('#mort h2'), T.mort.titre); txt($('#mort .nom'), d.nom); txt($('#mort .phrase'), d.texte); $('#mort .neuve').hidden = !d.neuve; txt($('#mort .neuve'), T.mort.nouvelle + '  ' + nbDex() + '/' + totalDex()); $('#mort .palier').hidden = !d.palier; txt($('#mort .palier'), d.palier || ''); txt($('#mort .n'), '× ' + S.morts); txt($('#mort .encore'), T.mort.encore); } }
