@@ -18,6 +18,10 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#070a20;color:#2c3446;font-family:Pix,ui-monospace,monospace;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 #jeu{--s:2px;--f:max(13px,calc(var(--s)*7.4));--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);position:fixed;left:0;top:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-size:var(--f);line-height:1.18}
 #jeu.tourne{transform-origin:0 0;transform:rotate(90deg) translateY(-100%);--g:env(safe-area-inset-top,0px);--d:env(safe-area-inset-bottom,0px);--b:0px}
+/* plein ecran sur un telephone a encoche : une marge minimale, meme si le telephone annonce 0 */
+#jeu.bord{--g:max(env(safe-area-inset-left,0px),48px);--d:max(env(safe-area-inset-right,0px),48px)}
+#jeu.bord.tourne{--g:max(env(safe-area-inset-top,0px),48px);--d:max(env(safe-area-inset-bottom,0px),48px)}
+#mesure{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 button{font:inherit;font-weight:600;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
@@ -47,7 +51,7 @@ button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
 #ennemi{left:calc(var(--g) + var(--s)*4)}#moi{right:calc(var(--d) + var(--s)*4)}#ennemi i.marine{background:#2c56b8}#ennemi i.utreched{background:#e8789a}#ennemi i.maman{background:#e07a30}#ennemi i.legende{background:#48c060}
 /* compteur de morts, toujours visible */
 #nmorts{position:absolute;right:calc(var(--d) + var(--s)*4);top:calc(var(--s)*4);background:rgba(60,8,20,.82);color:#fff;border:calc(var(--s)*.8) solid #ff5a5a;border-radius:99px;padding:calc(var(--s)*1.6) calc(var(--s)*6);font-weight:700;z-index:6;pointer-events:none}.arene #nmorts{top:calc(var(--s)*27);font-size:.86em}
-#nmorts.plus{animation:plus .7s}@keyframes plus{20%{transform:scale(1.7) rotate(-6deg);background:#e02030}45%{transform:scale(1.35) rotate(5deg)}}
+#nmorts.plus{transform-origin:100% 0;animation:plus .7s}@keyframes plus{20%{transform:scale(1.7) rotate(-6deg);background:#e02030}45%{transform:scale(1.35) rotate(5deg)}}
 /* annonces */
 #toast{position:absolute;left:50%;top:calc(var(--s)*5);transform:translate(-50%,-250%);background:#1c2036ee;color:#fff;border:calc(var(--s)*1) solid #f0c840;border-radius:calc(var(--s)*3);padding:calc(var(--s)*2.6) calc(var(--s)*6);text-align:center;transition:transform .18s;max-width:52%;z-index:4;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 .arene #toast{max-width:42%}
@@ -76,6 +80,7 @@ button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
 </style>
 </head>
 <body>
+<div id="mesure" aria-hidden="true"></div>
 <main id="jeu">
 <canvas id="cv" aria-label="La Ligue des 4, jeu en pixel art"></canvas>
 <div id="hud" hidden><div class="jauge cadre" id="ennemi"><b></b><small></small><u><i></i></u></div><div class="jauge cadre" id="moi"><b></b><small></small><u><i></i></u></div></div>
@@ -1852,8 +1857,13 @@ let garde = true; try { localStorage.setItem(CLE + '-essai', '1'); localStorage.
 try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.v === 1) S = Object.assign(VIDE(), d); } catch (e) {}
 HOOK.sauve = s => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} };
 HOOK.son = n => SON.joue(n); HOOK.musique = n => SON.musique(n); HOOK.vibre = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} };
+let LW_ = 0, LH_ = 0;
+function mesure() { const m = $('#mesure'), v = window.visualViewport, k = v ? v.scale : 1, min = (...l) => Math.round(Math.min(...l.filter(n => n > 0))); return [min(innerWidth, m.offsetWidth, v ? v.width * k : 0), min(innerHeight, m.offsetHeight, v ? v.height * k : 0)]; }
+const pleinEcran = () => !!(navigator.standalone || document.fullscreenElement || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
+let bord = false; const encoche = () => pleinEcran() && navigator.maxTouchPoints > 0 && Math.max(LW_, LH_) >= 2 * Math.min(LW_, LH_);
+function verifie() { const [W, H] = mesure(); if (W !== LW_ || H !== LH_ || bord !== encoche()) taille(); }
 function taille() {
-  const W = innerWidth, H = innerHeight; portrait = H > W * 1.05; tourne = portrait && tourneForce;
+  const [W, H] = mesure(); LW_ = W; LH_ = H; bord = encoche(); jeu.classList.toggle('bord', bord); if (scrollX || scrollY) scrollTo(0, 0); portrait = H > W * 1.05; tourne = portrait && tourneForce;
   const w = tourne ? H : W, h = tourne ? W : H, dpr = Math.min(3, window.devicePixelRatio || 1);
   jeu.style.width = w + 'px'; jeu.style.height = h + 'px'; jeu.classList.toggle('tourne', tourne); jeu.classList.toggle('debout', portrait && !tourne);
   const px = Math.max(1, Math.round(Math.min(w, h) * dpr / 178)); ECH = px / dpr; VW = Math.ceil(w / ECH); VH = Math.ceil(h / ECH);
@@ -2080,10 +2090,10 @@ function interfaceHTML() {
 }
 const cadeau = () => decoffre(COFFRE);
 const touches = {}; let joy = null;
-const local = e => { if (!tourne) return [e.clientX, e.clientY]; return [e.clientY, innerWidth - e.clientX]; };
+const local = e => { if (!tourne) return [e.clientX, e.clientY]; return [e.clientY, LW_ - e.clientX]; };
 function presseA() { if (enPause) return; IN.qa = true; IN.a = true; $('#A').classList.add('bas'); } function lacheA() { IN.a = false; $('#A').classList.remove('bas'); }
 jeu.addEventListener('pointerdown', e => {
-  SON.ouvre(); if (e.target.closest('button,#pause,#dex,#debout,#fin,#question,#accueil')) return; e.preventDefault(); const [x, y] = local(e), w = tourne ? innerHeight : innerWidth;
+  SON.ouvre(); if (e.target.closest('button,#pause,#dex,#debout,#fin,#question,#accueil')) return; e.preventDefault(); const [x, y] = local(e), w = tourne ? LH_ : LW_;
   if (G.scene && G.scene.nom === 'titre') return;
   if (G.scene && G.scene.nom === 'ouverture') { tientBoite(e, x, y); return; }
   if (UI.menu) return; if (UI.box || UI.mort) { presseA(); setTimeout(lacheA, 250); joyId(e, x, y, w); return; }
@@ -2157,12 +2167,13 @@ function dessine() {
 }
 class Titre2 { constructor() { this.t = 60; } }
 let avant = 0, reste = 0;
+image_.n = 0;
 function image_(t) {
-  requestAnimationFrame(image_); const dt = Math.min(100, t - avant); avant = t; const bloque = enPause || (portrait && !tourne && !(G.scene && G.scene.nom === 'titre'));
+  requestAnimationFrame(image_); if (++image_.n % 20 === 0) verifie(); const dt = Math.min(100, t - avant); avant = t; const bloque = enPause || (portrait && !tourne && !(G.scene && G.scene.nom === 'titre'));
   reste += dt; let n = 0; while (reste >= 16.6) { reste -= 16.6667; if (!bloque && n++ < 5) { const sc = G.scene && G.scene.nom; pas(); if (sc === 'foret' && G.scene.nom === 'chemin') pano = 240; } } if (portrait && !tourne && dessine.t) dessine.t.t++;
   try { dessine(); interfaceHTML(); } catch (e) { if (!image_.e) { image_.e = 1; console.error(e); } }
 }
-addEventListener('resize', taille); addEventListener('orientationchange', () => setTimeout(taille, 250));
+addEventListener('resize', taille); addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); addEventListener('orientationchange', () => setTimeout(taille, 250));
 document.title = T.titre; txt($('#titre h1'), T.titre); txt($('#titre .st'), T.sousTitre); txt($('#titre .par'), T.parodie); txt($('#t-neuve'), T.menuTitre.nouvelle); txt($('#t-continuer'), T.menuTitre.continuer); txt($('#t-dex'), T.menuTitre.dex); txt($('#debout b'), T.tourne[0]); txt($('#debout span'), T.tourne[1]); txt($('#forcer'), T.tournePas);
 txt($('#pause h3'), T.pause.titre); txt($('#p-reprendre'), T.pause.reprendre); txt($('#p-dex'), T.pause.dex); txt($('#p-son'), T.pause.son + ' : oui'); txt($('#p-code'), T.pause.code); txt($('#p-reset'), T.pause.reset);
 taille(); bTitre(); if (S.etape === 'intro' && !S.vus.nfc) G.scene = new Ouverture(); else { G.scene = new Titre(); SON.musique('titre'); } requestAnimationFrame(image_);
