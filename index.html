@@ -37,6 +37,10 @@ button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
 #menu button.la{background:#e2ecff;border-color:#2c56b8;box-shadow:inset calc(var(--s)*2.4) 0 0 #d4432c}#menu button:active{background:#ffe9a8}
 #menu{transition:opacity .15s}#menu.attend{opacity:.35;pointer-events:none}
 #chrono{height:calc(var(--s)*3.4);background:#34405c;border-radius:99px;padding:calc(var(--s)*.7);overflow:hidden}#chrono i{display:block;height:100%;background:#48b860;border-radius:99px}#chrono.vite i{background:#e04040}
+/* le clavier du nom du chien */
+#ecris{display:grid;gap:5px}#ecris .temps{height:8px;background:#34405c;border-radius:99px;overflow:hidden}#ecris .temps i{display:block;height:100%;background:#48b860}#ecris .temps.vite i{background:#e04040}
+#ecris .mot{height:40px;line-height:36px;text-align:center;background:#fbfbf6;border:2px solid #34405c;border-radius:8px;font-size:24px;font-weight:700;letter-spacing:.16em}#ecris.bon .mot{background:#c8f0b8}#ecris.faux .mot{background:#ffc8c0}
+#ecris .clavier{display:grid;gap:4px}#ecris .clavier div{display:flex;gap:4px;justify-content:center}#ecris .clavier button{flex:0 1 9.6%;height:42px;padding:0;background:#fbfbf6;border:2px solid #34405c;border-radius:7px;font-size:19px;text-align:center;touch-action:none}#ecris .clavier button:active{background:#ffe9a8}#ecris.attend .clavier{opacity:.4}
 /* manettes transparentes */
 #joy,.bt{position:absolute;opacity:.42}
 #joy{left:calc(var(--g) + 88px);top:calc(100% - var(--b) - 84px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(30,26,60,.35);pointer-events:none}
@@ -87,7 +91,7 @@ button:focus-visible{outline:3px solid #f0c020;outline-offset:1px}
 <div id="hud" hidden><div class="jauge cadre" id="ennemi"><b></b><small></small><u><i></i></u></div><div class="jauge cadre" id="moi"><b></b><small></small><u><i></i></u></div></div>
 <div id="nmorts" hidden></div><div id="zone" class="cadre"></div><div id="toast" role="status"></div>
 <div id="manettes"><div id="joy"><i></i></div><button type="button" class="bt" id="B">B</button><button type="button" class="bt" id="A">A</button></div>
-<div id="panneau" hidden><div id="chrono" hidden><i></i></div><div id="boite" class="cadre" hidden><b id="qui" hidden></b><span id="texte"></span><span id="fantome" aria-hidden="true"></span><i id="suite" hidden></i></div><div id="menu" hidden></div></div>
+<div id="panneau" hidden><div id="chrono" hidden><i></i></div><div id="boite" class="cadre" hidden><b id="qui" hidden></b><span id="texte"></span><span id="fantome" aria-hidden="true"></span><i id="suite" hidden></i></div><div id="menu" hidden></div><div id="ecris" hidden><div class="temps"><i></i></div><div class="mot"></div><div class="clavier"></div></div></div>
 <button type="button" id="pausebtn" aria-label="Pause">☰</button>
 <section id="mort" class="plein" hidden><span class="neuve"></span><h2></h2><p class="nom"></p><p class="phrase"></p><p class="palier"></p><div class="bas"><span class="n"></span><span class="encore"></span></div></section>
 <section id="titre" class="plein"><h1></h1><div class="st"></div><div class="bts"><button type="button" class="gros" id="t-continuer"></button><button type="button" class="gros" id="t-neuve"></button><button type="button" class="gros" id="t-dex"></button><button type="button" class="gros" id="t-plein" hidden></button></div><div class="par"></div></section>
@@ -279,6 +283,13 @@ const T = {
   },
   utreched: {
     nom: 'UTRECHED', jauge: 'Affection',
+    epelle: {
+      nom: 'UTRECHT', question: 'Écris son VRAI nom !',
+      debut: ['UTRECHED ne veut plus jouer. Il boude.', 'Depuis le début, ce jeu écrit MAL son nom. Et toi, tu n’as rien dit.', 'Écris-le correctement. Tu as 10 secondes.'],
+      reussi: ['UTRECHT ! Avec un T ! Il pleure de joie. Il bave aussi.', 'Son affection monte presque au maximum. Plus qu’une conversation.'],
+      rate: ['Trop tard. Il soupire. Sa médaille dit autre chose.', 'Il te laissera une autre chance. Après ta prochaine mort.'],
+      medaille: ['Tu regardes sa médaille : « UTRECHT ».', 'Tout ce temps, son nom était mal écrit. Il n’a pas osé le dire.'],
+    },
     intro: ['UTRECHED veut jouer !', 'Il est beaucoup trop mignon.', 'Il a peut-être quelque chose à dire. Écoute-le.'],
     attaque: ['Tu lèves la main. Il te regarde.', 'Il penche la tête. Tu ne peux pas.', 'Il te donne la patte. Tu as HONTE.'],
     fuite: ['{p} prend la fuite !', 'UTRECHED croit que c’est un jeu. Il te rapporte.'],
@@ -320,6 +331,7 @@ const T = {
       ecureuil: 'Par un écureuil.', camion: 'Tu n’as pas regardé avant de traverser.', mare: 'Tu t’es baigné juste après manger.', fontaine: 'Tu as bu dans une fontaine, comme un chien.', defaut: 'Et tu n’avais même pas d’écharpe.',
     },
     attaque: ['Tu lèves la main sur ta MÈRE ?!'],
+    doux: ['Tu as une petite mine. Bon, j’y vais doucement.', 'Allez, viens là. J’ai rangé une pantoufle. Et je t’ai mis des clémentines dans les poches.'],
     fuite: ['MAMAN : « Tu pars DÉJÀ ? Tu viens d’arriver ! »'],
     objet: ['MAMAN : « Tu vois que tu avais faim. »'],
     propos: [
@@ -501,7 +513,7 @@ const T = {
 };
 const G = { f: 0, script: null, scene: null, secousse: 0, flash: 0, fondu: 0, fx: [] };
 const UI = { box: null, menu: null, mort: null, toast: null, hud: null, zone: null, fin: null };
-const IN = { x: 0, y: 0, a: false, b: false, qa: false, qb: false, aP: false, bP: false, dir: null, dirP: null, tap: null, _d: null, _r: 0 };
+const IN = { x: 0, y: 0, a: false, b: false, qa: false, qb: false, aP: false, bP: false, dir: null, dirP: null, tap: null, _d: null, _r: 0, lettres: [] };
 const HOOK = { son() {}, musique() {}, vibre() {}, sauve() {} };
 const son = n => HOOK.son(n), musique = n => HOOK.musique(n);
 let _g = 12345;
@@ -518,7 +530,8 @@ const sauver = () => HOOK.sauve(S);
 const nbDex = () => Object.keys(S.dex).filter(k => T.morts[k]).length;
 const totalDex = () => Object.keys(T.morts).length;
 const duree = f => { const m = Math.floor(f / 3600), h = Math.floor(m / 60); return h ? h + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; };
-const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v && k in v ? v[k] : k === 'p' ? T.prenom : k === 'morts' ? S.morts : k === 'dex' ? nbDex() : k === 'total' ? totalDex() : k === 'temps' ? duree(S.temps) : '');
+const nomChien = s => S.vus.nom ? s.replace(/UTRECHED/g, 'UTRECHT') : s;
+const fmt = (s, v) => nomChien(s).replace(/\{(\w+)\}/g, (_, k) => v && k in v ? v[k] : k === 'p' ? T.prenom : k === 'morts' ? S.morts : k === 'dex' ? nbDex() : k === 'total' ? totalDex() : k === 'temps' ? duree(S.temps) : '');
 const lancer = g => { G.script = g; };
 function* attendre(n) { for (let i = 0; i < n; i++) yield; }
 function* dire(textes, qui, v) {
@@ -1041,7 +1054,7 @@ const hargne = () => HARGNE[C.nom] * Math.max(0, 1 - (S.echecs[C.nom] || 0) / ai
 function blesse(n, id) {
   const D = C.D;
   if (D && D.inv > 0) return false;
-  if (D) n = Math.round(n * (1 + hargne() * 0.8));
+  if (D) n = Math.max(1, Math.round(n * (1 + hargne() * 0.8)) - (C.doux || 0));
   C.pv -= n; if (D) D.inv = 80; G.secousse = 8; son('aie'); HOOK.vibre(40);
   if (C.pv <= 0) {
     if (C.echarpe) { C.echarpe = false; C.pv = 8; G.flash = 10; son('soin'); toast('L’ÉCHARPE de MAMAN te sauve ! +8 PV', 150); if (D) D.inv = 120; return true; }
@@ -1051,7 +1064,7 @@ function blesse(n, id) {
 }
 function* esquive(noms, duree, o) {
   noms = [].concat(noms);
-  const D = C.D = Object.assign({ t: 0, duree, pv0: C.pv, p: { x: AW / 2, y: AH * 0.62 }, tirs: [], inv: 30, zone: { x: 0, y: 0, w: AW, h: AH }, noms, att: noms.map(n => ({ n, f: ATTAQUES[n], e: {} })), bouge: false, m: ATTAQUES[noms[0]].m, vit: 1.55, vb: Math.min(1.05, 0.85 + C.tours * 0.015) + hargne() * 0.1 }, o);
+  const D = C.D = Object.assign({ t: 0, duree, pv0: C.pv, p: { x: AW / 2, y: AH * 0.62 }, tirs: [], inv: 30, zone: { x: 0, y: 0, w: AW, h: AH }, noms, att: noms.map(n => ({ n, f: ATTAQUES[n], e: {} })), bouge: false, m: ATTAQUES[noms[0]].m, vit: 1.55, vb: Math.min(1.05, 0.85 + C.tours * 0.015) + hargne() * 0.1 - (C.doux || 0) * 0.12 }, o);
   for (const a of D.att) if (a.f.debut) a.f.debut(D, a.e);
   for (let i = 0; i < 24; i++) { D.ouvre = i / 24; yield; }
   D.ouvre = 1;
@@ -1211,7 +1224,7 @@ function* riposte(quiz, qui, jeu, aide_) {
     if (pile) { C.eclat = 20; C.soigne(3); toast(T.combat.paree, 110); G.secousse = 5; yield* attendre(40); } else yield* encaisse(3, T.combat.pasParee);
     return;
   }
-  const q = quiz(), reps = melange([[q[1], q[2], 1], [q[3], q[4], 0], [q[5], q[6], 0]]); C.prend('parle', 9999);
+  const q = quiz(), reps = melange([[q[1], q[2], 1], [q[3], q[4], 0], [q[5], q[6], 0]].slice(0, C.doux === 2 ? 2 : 3)); C.prend('parle', 9999);
   const r = reps[yield* choisir(q[0], reps.map(x => x[0]), { qui })];
   if (r[2]) { C.prend(C.nom === 'utreched' || C.nom === 'maman' ? 'joie' : 'touche', 80); C.eclat = 20; C.soigne(3); toast(T.combat.bonne, 110); }
   else { C.prend({ utreched: 'triste', maman: 'rage', marine: 'rire', legende: 'attaque' }[C.nom], 90); C.faux = (C.faux || 0) + 1; if (aide_ && C.faux % 2 === 0) { son('soin'); toast(aide_(), 150); } else yield* encaisse(4, T.combat.mauvaise); }
@@ -1246,10 +1259,18 @@ const COMBATS = {
     yield* versHall('utreched');
   },
   *utreched(premiere) {
-    const U = T.utreched; new Combat('utreched', { jauge: reprise('utreched', 0, 50), max: 100, titre: U.nom, nomJauge: U.jauge });
+    const U = T.utreched; new Combat('utreched', { jauge: S.mi.utreched === 2 ? 95 : reprise('utreched', 0, 50), max: 100, titre: nomChien(U.nom), nomJauge: U.jauge });
     if (premiere) { yield* dire(U.intro); S.vus.i_utreched = 1; }
     const niv = [[3, 0, 0], [4, 0, 0], [3, 1, 0], [5, 0, 0], [5, 0, 1], [4, 1, 1]], ordre = ['balles', 'langue', 'pasbouger', 'zoomies'];
-    let rang = reprise('utreched', 0, 3), coups = 0, ratesEnvers = 0, ratesMens = 0, jeux = 0; const suite = sac(ordre), quiz = sac(U.quiz);
+    let rang = S.mi.utreched === 2 ? niv.length - 1 : reprise('utreched', 0, 3), coups = 0, ratesEnvers = 0, ratesMens = 0, jeux = 0; const suite = sac(ordre), quiz = sac(U.quiz);
+    if (S.echecs.utreched >= 2 && S.mi.utreched !== 2 && !S.vus.nom) {
+      C.prend('triste', 9999); yield* dire(U.epelle.debut);
+      if (yield* epelle(U.epelle)) {
+        S.vus.nom = 1; S.mi.utreched = 2; rang = niv.length - 1; C.titre = nomChien(U.nom); C.jauge = 95; C.soigne(10); sauver();
+        C.prend('joie', 9999); son('ouaf'); C.eclat = 20; G.flash = 8; yield* dire(U.epelle.reussi);
+      } else yield* dire(U.epelle.rate);
+      C.prend('repos', 1);
+    }
     while (rang < niv.length) {
       const c = yield* menuCombat();
       if (c === 0) { if (coups >= 3) throw new Mort('honte'); C.prend('triste', 120); yield* dire(U.attaque[Math.min(coups, 2)]); coups++; }
@@ -1263,13 +1284,15 @@ const COMBATS = {
       }
       const dernier = rang === niv.length - 1 && !C.final;
       if (dernier) { C.final = true; yield* annonce(U.attaques.final); yield* esquive(['balles', 'langue'], 300); }
-      else yield* riposte(quiz, U.nom, function* () { const a = jeux < 4 ? ordre[jeux] : suite(); jeux++; yield* annonce(U.attaques[a]); C.prend('joie', 60); yield* esquive(a, a === 'pasbouger' ? 700 : 330); }, C.clem > 0 ? () => { C.clem--; return U.quizAide; } : null);
+      else yield* riposte(quiz, nomChien(U.nom), function* () { const a = jeux < 4 ? ordre[jeux] : suite(); jeux++; yield* annonce(U.attaques[a]); C.prend('joie', 60); yield* esquive(a, a === 'pasbouger' ? 700 : 330); }, C.clem > 0 ? () => { C.clem--; return U.quizAide; } : null);
     }
-    C.prend('joie', 9999); musique(null); son('victoire'); yield* dire(U.victoire);
+    C.prend('joie', 9999); musique(null); son('victoire'); yield* dire(U.victoire); if (!S.vus.nom) { yield* dire(U.epelle.medaille); S.vus.nom = 1; }
     yield* versHall('maman');
   },
   *maman(premiere) {
-    const M = T.maman; new Combat('maman', { jauge: reprise('maman', 100, 50), max: 100, titre: M.nom, nomJauge: M.jauge });
+    const M = T.maman, ne = S.echecs.maman || 0, doux = ne >= 3 ? 2 : ne >= 2 ? 1 : 0;
+    new Combat('maman', { jauge: reprise('maman', 100, 50) - (S.mi.maman ? 10 : 20) * doux, max: 100, titre: M.nom, nomJauge: M.jauge, doux, clem: 3 + doux });
+    if (doux) { C.prend('joie', 9999); yield* dire(M.doux[doux - 1], M.nom); C.prend('repos', 1); }
     if (premiere) {
       const k = Object.keys(M.souvenirs).find(k => S.dex[k]) || 'defaut'; C.prend('parle', 400);
       yield* dire(M.intro, null, { souvenir: fmt(M.souvenirs[k]) }); S.vus.i_maman = 1;
@@ -1280,25 +1303,25 @@ const COMBATS = {
       if (C.jauge <= 50 && !repas) {
         repas = true; yield* dire(M.repas.debut); let o = 0, n = 0;
         for (const p of M.repas.plats.slice(0, 5)) { const r = yield* choisir(p, M.repas.choix, { cols: 2, qui: M.nom }); n += r === 0 ? 2 : 1; o += r === 0 ? 1 : 0; toast(pioche(r === 0 ? M.repas.oui : M.repas.non), 70); son('assiette'); }
-        yield* dire(M.repas.fin, null, { n, o }); C.prend('attaque', 60); yield* esquive('assiettes', 300, { cadence: Math.max(44, 60 - n) }); mi(true);
+        yield* dire(M.repas.fin, null, { n, o }); C.prend('attaque', 60); yield* esquive('assiettes', 300 - 60 * doux, { cadence: Math.max(44, 60 - n) }); mi(true);
       }
       const c = yield* menuCombat(); let rage = false;
       if (c === 0) { C.prend('rage', 120); yield* dire(M.attaque, M.nom); C.D = null; blesse(9, 'gifle'); C.jauge = Math.min(100, C.jauge + 5); }
       else if (c === 1) { if (yield* manger(M.objet)) C.jauge = Math.max(1, C.jauge - 3); }
       else if (c === 3) { C.jauge = Math.min(100, C.jauge + 6); yield* dire(M.fuite); }
       else if (c === 2) {
-        const d = propos(), reps = melange([[d[1], d[2], 1], [d[3], d[4], 0], [d[5], d[6], 0]]); C.prend('parle', 9999);
+        const d = propos(), reps = melange([[d[1], d[2], 1], [d[3], d[4], 0], [d[5], d[6], 0]].slice(0, doux === 2 ? 2 : 3)); C.prend('parle', 9999);
         const r = yield* choisir('« ' + d[0] + ' »', reps.map(x => x[0]), { chrono: 1080, qui: M.nom });
         const bon = r >= 0 && reps[r][2]; rage = !bon && /BELLE|EUX/.test(d[0]);
-        if (bon) { C.jauge = Math.max(0, C.jauge - 13); C.prend('joie', 100); C.eclat = 20; son('coup'); } else { C.jauge = Math.min(100, C.jauge + 4); C.prend('rage', 100); son('alerte'); }
+        if (bon) { C.jauge = Math.max(0, C.jauge - 13 - 5 * doux); C.prend('joie', 100); C.eclat = 20; son('coup'); } else { C.jauge = Math.min(100, C.jauge + 4); C.prend('rage', 100); son('alerte'); }
         yield* dire(r < 0 ? T.combat.tempsEcoule : '« ' + reps[r][1] + ' »', M.nom);
       }
       if (C.jauge <= 0) break;
-      if (rage) { yield* annonce(M.attaques.rage); C.prend('rage', 90); yield* esquive('pantoufle', 300); }
-      else yield* riposte(quiz, M.nom, function* () { const a = jeux < ordre.length ? ordre[jeux] : suite(); jeux++; yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(a, 330); }, () => { C.jauge = Math.min(100, C.jauge + 5); return M.quizAide; });
+      if (rage) { yield* annonce(M.attaques.rage); C.prend('rage', 90); yield* esquive('pantoufle', 300 - 60 * doux); }
+      else yield* riposte(quiz, M.nom, function* () { const a = jeux < ordre.length ? ordre[jeux] : suite(); jeux++; yield* annonce(M.attaques[a]); C.prend('attaque', 60); yield* esquive(a, 330 - 70 * doux); }, () => { C.jauge = Math.min(100, C.jauge + 5); return M.quizAide; });
     }
     C.prend('parle', 200); yield* dire(M.finale); C.soigne(10);
-    for (let i = 0; i < 3;) { C.prend('attaque', 60); const D = yield* esquive('pantoufle', 700, { portraits: true }); if (D.gagne) { yield* dire(M.portrait[i]); i += i ? 1 : 2; } }
+    for (let i = doux === 2 ? 2 : 0; i < 3;) { C.prend('attaque', 60); const D = yield* esquive('pantoufle', 700, { portraits: true }); if (D.gagne) { yield* dire(M.portrait[i]); i += i ? 1 : 2; } }
     C.prend('joie', 9999); musique(null); son('victoire'); yield* dire(M.victoire);
     yield* versHall('legende');
   },
@@ -1330,6 +1353,16 @@ function* jaugeDeFrappe(consigne) {
   const l = C.lance = { mode: 'frappe', t: 0, v: 0 };
   for (;;) { yield; l.t++; l.v = Math.sin(l.t / 15); if (IN.aP && l.t > 24) break; }
   const pile = Math.abs(l.v) < 0.24; l.res = pile; son(pile ? 'piece' : 'coup'); yield* attendre(14); C.lance = null; return pile;
+}
+function* epelle(E) {
+  UI.box = { qui: null, texte: E.question, n: 0, t: 0, fixe: true };
+  const e = C.ecris = { texte: '', t: 0, max: 600, garde: 40, ok: false }; IN.lettres = [];
+  while (!e.ok && e.t < e.max + e.garde) {
+    yield; e.t++; UI.box.n = Math.min(UI.box.texte.length, UI.box.n + 2.5);
+    for (const l of IN.lettres.splice(0)) { if (e.t <= e.garde) continue; if (l === '<') e.texte = e.texte.slice(0, -1); else if (e.texte.length < 10) e.texte += l; son('bip'); }
+    if (e.texte === E.nom) e.ok = true; else if (e.t > e.garde && (e.t - e.garde) % 60 === 0) son('tic');
+  }
+  e.fini = true; son(e.ok ? 'piece' : 'aie'); yield* attendre(36); C.ecris = null; UI.box = null; return e.ok;
 }
 const COTES = ['haut', 'droite', 'bas', 'gauche'];
 function* aboie(n, envers, mensonges) {
@@ -1739,7 +1772,7 @@ const SON = (() => {
     coupe(v) { coupe = v; if (bus) bus.gain.value = v ? 0 : 0.5; }, dort(v) { if (ac) v ? ac.suspend() : ac.resume(); }, get muet() { return coupe; }, pistes: M,
   };
 })();
-const VERSION='24/12 15h57',COFFRE='NcP1p0BlAVTa7KJfYRclvIKnWXxfLvCpjC4CdF1hboh4QjLvy+qMe1Uy5su5nWUSQcPF8INoXg2ljraWPTIG/NiziQxlD/uUGl4DPAL7mdZXR2sG+tOtJF0hHbjbkMSEIxO7+sVjQ3QX++OYaEcjXNGqnmMVKBrHvIJ2SnM=',RELIURE='NcP1p0BFAX7a7KJfYRclloKHWXxfLtCJrC4CUjDjk7gbchLO64OiVXdUz+eft0RoLsju2swtB1a6luTKL3JUvIDcr3VlOMrglqtxBijBy51UdRg5tfaaVwkCOs7vp1QCLT/VhyaDYR08y5HELWQWUt26oV9sHyr86aBc+9bOi+y2X28vqw==',CODE_LIBRAIRE=4160448597,CODE_FACTURE=455301294,CODE=1746369517,CODE_SUITE=486062679;
+const VERSION='25/12 11h21',COFFRE='NcP1p0BlAVTa7KJfYRclvIKnWXxfLvCpjC4CdF1hboh4QjLvy+qMe1Uy5su5nWUSQcPF8INoXg2ljraWPTIG/NiziQxlD/uUGl4DPAL7mdZXR2sG+tOtJF0hHbjbkMSEIxO7+sVjQ3QX++OYaEcjXNGqnmMVKBrHvIJ2SnM=',RELIURE='NcP1p0BFAX7a7KJfYRclloKHWXxfLtCJrC4CUjDjk7gbchLO64OiVXdUz+eft0RoLsju2swtB1a6luTKL3JUvIDcr3VlOMrglqtxBijBy51UdRg5tfaaVwkCOs7vp1QCLT/VhyaDYR08y5HELWQWUt26oV9sHyr86aBc+9bOi+y2X28vqw==',CODE_LIBRAIRE=4160448597,CODE_FACTURE=455301294,CODE=1746369517,CODE_SUITE=486062679;
 const LW = 208, LH = 304, LD = 38, ENCRE = '#140e16';
 const LETTRES = {
   D: [1, 'M0 0H52C88 0 100 24 100 50C100 76 88 100 52 100H0ZM37 28V72H47C60 72 63 62 63 50C63 38 60 28 47 28Z'],
@@ -2159,6 +2192,8 @@ function interfaceHTML() {
   const m = UI.menu, em = $('#menu'); if (m !== vuMenu) { vuMenu = m; em.hidden = !m; em.innerHTML = ''; if (m) { em.className = 'cols' + m.cols + (m.opts.some(o => o.length > 24) ? ' long' : ''); m.opts.forEach((o, i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o; x.onpointerdown = () => { m.appui = m.t > m.garde ? i : -1; }; x.onpointerup = ev => { ev.stopPropagation(); if (m.appui === i) { m.tap = i; m.sel = i; } }; em.append(x); }); } }
   em.classList.toggle('attend', !!m && m.t <= m.garde);
   if (m) { [...em.children].forEach((x, i) => x.classList.toggle('la', i === m.sel)); const c = $('#chrono'); c.hidden = !m.chrono0; if (m.chrono0) { c.firstChild.style.width = m.chrono / m.chrono0 * 100 + '%'; c.classList.toggle('vite', m.chrono < 300); } } else $('#chrono').hidden = true;
+  const ec = C && G.scene === C ? C.ecris : null, ee = $('#ecris'); ee.hidden = !ec;
+  if (ec) { txt($('#ecris .mot'), ec.texte + (ec.fini || G.f % 40 > 20 ? '' : '_')); const k = 1 - Math.max(0, ec.t - ec.garde) / ec.max; $('#ecris .temps i').style.width = k * 100 + '%'; $('#ecris .temps').classList.toggle('vite', k < 0.35); ee.className = ec.fini ? ec.ok ? 'bon' : 'faux' : ec.t <= ec.garde ? 'attend' : ''; $('#suite').hidden = true; }
   jeu.classList.toggle('parle', !!(b || m)); jeu.classList.toggle('arene', !!(C && G.scene === C)); $('#panneau').hidden = !b && !m;
   const d = UI.mort; if (d !== vuMort) { vuMort = d; $('#mort').hidden = !d; if (d) { txt($('#mort h2'), T.mort.titre); txt($('#mort .nom'), d.nom); txt($('#mort .phrase'), d.texte); $('#mort .neuve').hidden = !d.neuve; txt($('#mort .neuve'), T.mort.nouvelle + '  ' + nbDex() + '/' + totalDex()); $('#mort .palier').hidden = !d.palier; txt($('#mort .palier'), d.palier || ''); txt($('#mort .n'), '× ' + S.morts); txt($('#mort .encore'), T.mort.encore); } }
   const to = UI.toast ? UI.toast.texte : ''; if (to !== vuToast) { vuToast = to; $('#toast').textContent = to; $('#toast').classList.toggle('on', !!to); }
@@ -2195,7 +2230,8 @@ const bouton = (id, on, off) => { const b = $(id); b.addEventListener('pointerdo
 bouton('#A', presseA, lacheA); bouton('#B', () => { IN.qb = true; IN.b = true; $('#B').classList.add('bas'); }, () => { IN.b = false; $('#B').classList.remove('bas'); });
 const FL = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], z: [0, -1], w: [0, -1], s: [0, 1], q: [-1, 0], a: [-1, 0], d: [1, 0] };
 function clavier() { let x = 0, y = 0; for (const k in touches) if (touches[k]) { x += FL[k][0]; y += FL[k][1]; } if (!joy) { IN.x = Math.sign(x); IN.y = Math.sign(y); } }
-addEventListener('keydown', e => { SON.ouvre(); if (FL[e.key]) { touches[e.key] = 1; clavier(); e.preventDefault(); } if (e.repeat) return; if (e.key === 'Enter' || e.key === ' ') { if (e.target.tagName === 'BUTTON') return; if (!(G.scene && G.scene.nom === 'titre')) presseA(); e.preventDefault(); } if (e.key === 'Shift' || e.key === 'b' || e.key === 'x') IN.qb = true; if (e.key === 'Escape') pause(!enPause); });
+for (const l of ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN<']) { const r = document.createElement('div'); for (const c of l) { const b = document.createElement('button'); b.type = 'button'; b.textContent = c === '<' ? '⌫' : c; if (c === '<') b.setAttribute('aria-label', 'Effacer'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SON.ouvre(); IN.lettres.push(c); }); r.append(b); } $('#ecris .clavier').append(r); }
+addEventListener('keydown', e => { SON.ouvre(); if (C && C.ecris && !enPause && !e.ctrlKey && !e.metaKey) { if (/^[a-z]$/i.test(e.key)) { IN.lettres.push(e.key.toUpperCase()); e.preventDefault(); return; } if (e.key === 'Backspace') { IN.lettres.push('<'); e.preventDefault(); return; } } if (FL[e.key]) { touches[e.key] = 1; clavier(); e.preventDefault(); } if (e.repeat) return; if (e.key === 'Enter' || e.key === ' ') { if (e.target.tagName === 'BUTTON') return; if (!(G.scene && G.scene.nom === 'titre')) presseA(); e.preventDefault(); } if (e.key === 'Shift' || e.key === 'b' || e.key === 'x') IN.qb = true; if (e.key === 'Escape') pause(!enPause); });
 addEventListener('keyup', e => { if (FL[e.key]) { touches[e.key] = 0; clavier(); } if (e.key === 'Enter' || e.key === ' ') lacheA(); });
 for (const n of ['touchend', 'click']) document.addEventListener(n, () => SON.ouvre(), { passive: true }); // l'iPhone ne debloque le son que la
 for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (!e.target.closest || !e.target.closest('#liste')) e.preventDefault(); }, { passive: false });
@@ -2220,8 +2256,8 @@ function codeEntre(v) {
     S.etape = o[n]; S.cp = 1; sauver(); G.script = null; C = null; UI.hud = UI.box = UI.menu = UI.mort = null; lancer(combattre(o[n])); return;
   }
   if (hc(v) !== CODE) { if (G.scene && G.scene.nom !== 'fin') { const M = G.scene; if (M.nettoie) M.joue((function* () { yield* dire(T.pause.codeMauvais); throw new Mort('triche'); })()); else toast(T.pause.codeMauvais); } return; }
-  const l = [['Terrain vague', 'foret'], ['La route', 'chemin'], ['Marine', 'marine'], ['Utreched', 'utreched'], ['Maman', 'maman'], ['Légende', 'legende'], ['La fin', 'fin'], ['L’ouverture', 'ouverture']];
-  lancer((function* () { const r = yield* choisir(T.pause.codeBon, l.map(x => x[0]), { cols: 3 }); if (l[r][1] === 'ouverture') { G.scene = new Ouverture(); return; } S.etape = l[r][1]; S.cp = 0; S.pierres = 0; S.dizaine = 0; S.mi = {}; S.vus.coffre = 0; sauver(); C = null; UI.hud = null; UI.fin = null; commencer(false); })());
+  const l = [['Terrain vague', 'foret'], ['La route', 'chemin'], ['Marine', 'marine'], ['Utrecht', 'utreched'], ['Maman', 'maman'], ['Légende', 'legende'], ['La fin', 'fin'], ['L’ouverture', 'ouverture']];
+  lancer((function* () { const r = yield* choisir(T.pause.codeBon, l.map(x => x[0]), { cols: 3 }); if (l[r][1] === 'ouverture') { G.scene = new Ouverture(); return; } S.etape = l[r][1]; S.cp = 0; S.pierres = 0; S.dizaine = 0; S.mi = {}; S.vus.coffre = 0; if (S.etape === 'utreched') S.vus.nom = 0; sauver(); C = null; UI.hud = null; UI.fin = null; commencer(false); })());
 }
 const clic = (s, f) => $(s).addEventListener('click', e => { e.stopPropagation(); SON.ouvre(); son('ok'); f(); });
 clic('#pausebtn', () => pause(true)); clic('#p-reprendre', () => pause(false)); clic('#p-dex', montreDex); clic('#dexfermer', () => { $('#dex').hidden = true; }); clic('#p-son', () => { SON.coupe(!SON.muet); txt($('#p-son'), T.pause.son + (SON.muet ? ' : non' : ' : oui')); }); clic('#p-code', code);
